@@ -1784,3 +1784,120 @@ test("playing with Momo: hiding spots grow, carrots keep a record, ball games te
   const clean = C.sanitizeState(JSON.parse(JSON.stringify(state)));
   assert.deepEqual(clean.play, state.play);
 });
+
+test("ABC words: cards in ABC order, the deciding letter is marked", () => {
+  const icons = C.ABC_WORDS.map((x) => x.icon).filter(Boolean);
+  assert.equal(new Set(icons).size, icons.length, "icons are unique");
+  assert.equal(new Set(C.ABC_WORDS.map((x) => x.word)).size, C.ABC_WORDS.length);
+  for (const { word } of C.ABC_WORDS) assert.match(word, /^[A-Z][a-z]+$/, word);
+  const random = seeded(31);
+  C.LEVELS.abcwords.forEach((config, level) => {
+    for (let i = 0; i < 60; i++) {
+      const q = C.makeQuestion("abcwords", level, null, random);
+      assert.equal(q.order.length, config.count);
+      assert.equal(new Set(q.order).size, q.order.length);
+      assert.deepEqual([...q.order].sort(), q.order);
+      assert.deepEqual([...q.cards].sort(), q.order);
+      assert.notDeepEqual(q.cards, q.order, "the cards are mixed up");
+      assert.equal(q.speech, null);
+      if (config.picture) for (const word of q.order) assert.ok(q.icons[word], word);
+      const starts = q.order.map((x) => x.slice(0, config.prefix || 1).toLowerCase());
+      if (config.prefix && !config.pair) {
+        // All share their start; the next letter decides and differs.
+        assert.equal(new Set(starts).size, 1, q.answer);
+        const next = q.order.map((x) => x[config.prefix]);
+        assert.equal(new Set(next).size, next.length);
+        for (const word of q.order) assert.equal(q.marks[word], config.prefix);
+      } else if (config.pair) {
+        // Exactly two share the start, the others differ in the first letter.
+        assert.equal(new Set(starts).size, config.count - 1, q.answer);
+        assert.equal(new Set(q.order.map((x) => x[0])).size, config.count - 1);
+      } else {
+        assert.equal(new Set(q.order.map((x) => x[0])).size, config.count);
+        for (const word of q.order) assert.equal(q.marks[word], 0);
+      }
+      // The ABC strip holds every marked letter.
+      for (const word of q.order) assert.ok(q.help.includes(word[q.marks[word]].toUpperCase()));
+      assert.equal(Boolean(q.explain), Boolean(config.prefix || config.pair));
+    }
+  });
+});
+
+test("Groß oder klein: the lower-case sentence hides exactly the capitals", () => {
+  const random = seeded(17);
+  C.LEVELS.capital.forEach((config, level) => {
+    const seen = { E: 0, tricky: 0 };
+    for (let i = 0; i < 80; i++) {
+      const q = C.makeQuestion("capital", level, null, random);
+      const words = q.speech.split(" ").map((x) => x.replace(/[.,!?]$/, ""));
+      assert.equal(q.tokens.length, words.length);
+      assert.ok(q.answers.length >= config.min && q.answers.length <= config.max, `${level}: ${q.speech}`);
+      q.tokens.forEach((token, index) => {
+        assert.equal(token.word, words[index]);
+        const capital = token.word[0] !== token.word[0].toLowerCase();
+        assert.equal(token.tappable, index > 0 || Boolean(config.start));
+        // Every tapped word is shown in lower case; the right ones are the capitals.
+        if (token.tappable) {
+          assert.equal(token.shown, token.word.toLowerCase());
+          assert.equal(q.answers.includes(String(index)), capital, token.word);
+        } else assert.equal(token.shown, token.word);
+        if (index > 0 && token.type === "E") {
+          assert.ok(config.names, q.speech);
+          seen.E++;
+        }
+        if (index > 0 && ["Nv", "Ng"].includes(token.type)) {
+          assert.ok(config.tricky, q.speech);
+          seen.tricky++;
+        }
+      });
+      assert.deepEqual(q.taps, q.tokens.flatMap((x, k) => (x.tappable ? [String(k)] : [])));
+      // The adults' reading text shows the sentence as the child sees it.
+      for (const index of q.answers) assert.ok(!q.cue.includes(q.tokens[index].word), q.cue);
+      assert.ok(q.explain.text.length > 0);
+    }
+    if (config.names) assert.ok(seen.E > 0, `level ${level} asks names`);
+    if (config.tricky) assert.ok(seen.tricky > 0, `level ${level} asks verbs used as nouns`);
+  });
+});
+
+test("brief speech is an adult setting, off by default and stored strictly", () => {
+  assert.equal(C.defaultState().settings.brief, false);
+  assert.equal(C.sanitizeState({ version: 2, settings: { brief: true } }).settings.brief, true);
+  assert.equal(C.sanitizeState({ version: 2, settings: { brief: "ja" } }).settings.brief, false);
+});
+
+test("el, en oder er: endings and misspellings are shown, the word is clapped", () => {
+  const icons = C.ENDING_WORDS.map((x) => x.icon).filter(Boolean);
+  assert.equal(new Set(icons).size, icons.length, "icons are unique");
+  for (const item of C.ENDING_WORDS) {
+    assert.ok(["el", "en", "er"].includes(item.end), item.word);
+    assert.equal(item.syllables.join(""), item.word);
+    // Every syllable can be spoken without the voice naming a letter.
+    for (const syllable of item.syllables) assert.ok(syllable.length >= 2, item.word);
+  }
+  const random = seeded(23);
+  C.LEVELS.ending.forEach((config, level) => {
+    const asks = new Set();
+    for (let i = 0; i < 60; i++) {
+      const q = C.makeQuestion("ending", level, null, random);
+      asks.add(q.ask);
+      assert.equal(q.speech, q.word);
+      assert.ok(q.choices.includes(q.answer));
+      if (config.picture) assert.ok(q.icon, q.word);
+      if (q.ask === "ending") {
+        assert.deepEqual([...q.choices].sort(), ["el", "en", "er"]);
+        assert.equal(q.stem + q.answer, q.word);
+      } else {
+        // Without the e (Vogl) and with the letters swapped (Vogle).
+        assert.equal(q.answer, q.word);
+        const end = q.word.slice(-2);
+        assert.deepEqual(
+          [...q.choices].sort(),
+          [q.word, q.stem + end[1], q.stem + end[1] + end[0]].sort(),
+        );
+      }
+      assert.ok(!q.explain.speech.match(/\b(el|en|er)\b/), q.explain.speech);
+    }
+    assert.deepEqual([...asks].sort(), config.ask === "both" ? ["ending", "word"] : [config.ask]);
+  });
+});

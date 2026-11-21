@@ -868,3 +868,59 @@ test("garden: hide and seek and picking carrots", async ({ page }) => {
   await expect(page.locator("#garden-status-text")).toContainText("Neuer Rekord");
   await expect.poll(async () => (await stored(page)).play.best).toBeGreaterThanOrEqual(1);
 });
+
+test("brief speech: the instruction only when new or after a mistake, no announcements", async ({ page }) => {
+  await load(page);
+  // Adults switch it on in the speech tab.
+  await page.locator("#parents-button").click();
+  await page.locator("#tab-speech").click();
+  await page.locator("#brief-speech").check();
+  await page.locator("#close-settings").click();
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("woerterwiese.v1")).settings.brief))
+    .toBe(true);
+  const said = (text) => page.evaluate((text) => speechSynthesis.spoken.filter((x) => x === text).length, text);
+  const instruction = "Welcher Buchstabe fehlt?";
+  await openGame(page, "missing");
+  await expect.poll(() => said(instruction)).toBe(1);
+  const q = await page.evaluate(() => window.WieseDebug.question);
+  for (const letter of q.answers) await page.locator(`#task-area [data-answer="${letter}"]`).click();
+  // The text still says what comes next, the voice only praises.
+  await expect(page.locator("#feedback")).toContainText("kniffliger");
+  await expect
+    .poll(() => page.evaluate(() => window.WieseDebug.question.answer), { timeout: 6000 })
+    .not.toBe(q.answer);
+  await page.waitForTimeout(400);
+  const spoken = await page.evaluate(() => speechSynthesis.spoken);
+  expect(spoken.some((x) => x.includes("kniffliger"))).toBe(false);
+  expect(await said(instruction)).toBe(1);
+  // A mistake explains the task again.
+  const next = await page.evaluate(() => window.WieseDebug.question);
+  const wrongLetter = next.choices.find((x) => !next.answers.includes(x));
+  await page.locator(`#task-area [data-answer="${wrongLetter}"]`).click();
+  await expect.poll(() => said(instruction)).toBe(2);
+  // The 🔊 button always reads the whole task.
+  await page.locator("#listen-button").click();
+  await expect.poll(() => said(instruction)).toBe(3);
+});
+
+test("el, en oder er: Momo claps the word, never says an ending or a misspelling", async ({ page }) => {
+  await load(page, { levels: { ending: 2 } });
+  await openGame(page, "ending");
+  const q = await page.evaluate(() => window.WieseDebug.question);
+  const wrongCards = q.choices.filter((x) => x !== q.answer);
+  await page.locator(`#task-area [data-answer="${wrongCards[0]}"]`).click();
+  await expect(page.locator("#feedback")).toContainText(`„${wrongCards[0]}“ passt nicht.`);
+  await expect(page.locator("#ending-help")).toBeHidden();
+  await page.locator(`#task-area [data-answer="${wrongCards[1]}"]`).click();
+  await expect(page.locator("#ending-help")).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => speechSynthesis.spoken))
+    .toContain(q.syllables.at(-1));
+  await page.locator(`#task-area [data-answer="${q.answer}"]`).click();
+  await expect(page.locator("#feedback")).toHaveClass(/correct/);
+  for (const text of await page.evaluate(() => speechSynthesis.spoken)) {
+    for (const card of [...wrongCards, "el", "en", "er"])
+      expect(text.split(/[^\p{L}]+/u)).not.toContain(card);
+  }
+});

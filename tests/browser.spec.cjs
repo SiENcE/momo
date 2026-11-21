@@ -61,6 +61,10 @@ async function solve(page) {
     for (const value of q.order) await task(page, value).click();
   else if (q.mode === "missing")
     for (const letter of q.answers) await task(page, letter).click();
+  else if (q.mode === "abcwords")
+    for (const word of q.order) await task(page, word).click();
+  else if (q.mode === "capital")
+    for (const index of q.answers) await task(page, index).click();
   else if (together(q.mode)) await page.locator("#echo-done").click();
   else if (q.mode === "dots")
     for (const value of q.order) await task(page, value).click();
@@ -94,12 +98,13 @@ async function wrong(page) {
   const options =
     q.keys ||
     q.cards ||
+    q.taps ||
     q.pictures?.map((x) => x.initial) ||
     q.choices.map((x) => x.word ?? x);
   const avoid =
     q.mode === "order"
       ? [q.answer[0]]
-      : q.mode === "sort"
+      : q.mode === "sort" || q.mode === "abcwords"
         ? [q.order[0]]
         : q.answers || [q.answer];
   for (const candidate of options.filter((x) => !avoid.includes(x)))
@@ -1095,4 +1100,51 @@ test("a garden surprise opens after enough stars of the day and shows on the res
   // Only one surprise a day, however much the child plays.
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("woerterwiese.v1")));
   expect(saved.discover.stage).toBe(1);
+});
+
+test("ABC words: cards go to their places, help marks the deciding letters", async ({ page }) => {
+  await seedGrade(page, 2, { abcwords: 3 });
+  await openGame(page, "abcwords");
+  const q = await question(page);
+  await expect(page.locator("#abc-help")).toBeHidden();
+  await expect(page.locator(".abc-mark")).toHaveCount(0);
+  await task(page, q.order[1]).click();
+  await expect(page.locator("#feedback")).toContainText(`${q.order[1]} kommt noch nicht dran.`);
+  await expect(page.locator("#abc-help")).toBeHidden();
+  await task(page, q.order[2]).click();
+  await expect(page.locator("#abc-help")).toBeVisible();
+  await expect(page.locator(".word-card .abc-mark")).toHaveCount(q.order.length);
+  await task(page, q.order[1]).click();
+  await expect(task(page, q.order[0])).toHaveClass(/hint/);
+  // The glowing card moves, so it is clicked without waiting for it to rest.
+  for (const word of q.order) await task(page, word).click({ force: true });
+  await expect(page.locator(".word-slot.filled")).toContainText(q.order);
+  await expect(page.locator("#feedback")).toHaveClass(/correct/);
+  await expect(page.locator("#feedback")).toContainText("darum zählt der zweite");
+  await expect(page.locator("#total-stars")).toHaveText("0");
+});
+
+test("Groß oder klein: a tap gives the capital, a wrong word is named, help comes in steps", async ({ page }) => {
+  await seedGrade(page, 2, { capital: 1 });
+  await openGame(page, "capital");
+  const q = await question(page);
+  await expect(page.locator("#capital-help")).toBeHidden();
+  for (const index of q.taps)
+    await expect(task(page, index)).toHaveText(q.tokens[index].word.toLowerCase());
+  const lower = q.taps.filter((x) => !q.answers.includes(x));
+  await task(page, lower[0]).click();
+  await expect(task(page, lower[0])).toBeDisabled();
+  await expect(page.locator("#feedback")).toContainText(`„${q.tokens[lower[0]].word}“ schreibt man klein.`);
+  await expect(page.locator("#feedback")).toContainText("Nomen schreibt man groß.");
+  const [first, ...rest] = q.answers;
+  await task(page, first).click();
+  await expect(task(page, first)).toHaveText(q.tokens[first].word);
+  await expect(task(page, first)).toHaveClass(/found/);
+  if (lower.length > 1) {
+    await task(page, lower[1]).click();
+    await expect(page.locator("#capital-help")).toBeVisible();
+  }
+  for (const index of rest) await task(page, index).click();
+  await expect(page.locator("#feedback")).toHaveClass(/correct/);
+  await expect(page.locator("#feedback")).toContainText("Nomen schreibt man groß.");
 });
