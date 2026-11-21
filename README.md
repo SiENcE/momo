@@ -22,8 +22,8 @@ Beim ersten Start fragt Momo einmal: „In welche Klasse gehst du?“ Angeboten 
 
 | Klasse | Was dazugehört |
 | --- | --- |
-| 1. Klasse | die ersten Stufen von: Laute, Anlaute, Laute verbinden, ABC, Silben, Merken; Mengen, Zahlen bis 20, über die 10 rechnen, Geld bis 20 Cent, volle und halbe Stunden, Säulen lesen; Englisch |
-| 2. Klasse | die höheren Stufen davon und zusätzlich Merkwörter, Wörter verlängern, doppelte Mitlaute und ie (Schreib-Detektiv), Nomen, Verben und Adjektive; Zahlenhaus, Hundertertafel, Weiterzählen, Vergleichen, Ordnen, Zahlen-Nachbarn, Kopfrechnen bis 20 (Blitzrechnen, Ergänzen, Doppelt und halb, Tausch und Umkehr), Zehner rechnen und Einmaleins |
+| 1. Klasse | die ersten Stufen von: Laute, Anlaute, Laute verbinden, ABC, Silben, Merken, der/die/das und ein/eine, eins oder viele; Mengen, Zahlen bis 20, Rechenrahmen bis 20, Schwesteraufgaben und Punktebilder bis 20, über die 10 rechnen, Geld bis 20 Cent, volle und halbe Stunden, Säulen lesen; Englisch |
+| 2. Klasse | die höheren Stufen davon und zusätzlich Merkwörter, Wörter verlängern, doppelte Mitlaute und ie (Schreib-Detektiv), Nomen, Verben und Adjektive, Personen/Tiere/Dinge/Pflanzen, Einzahl und Mehrzahl (auch mit Umlaut); Zahlenhaus, Hundertertafel, Weiterzählen, Vergleichen, Ordnen, Zahlen-Nachbarn, Kopfrechnen bis 20 (Blitzrechnen, Ergänzen, Doppelt und halb, Tausch und Umkehr), Rechenrahmen bis 100, Rechen-Päckchen (kleine Schwester), Punktebild, Zehner rechnen und Einmaleins |
 | 3. Klasse | Deutsch: ck und tz, ä und äu durch verwandte Wörter, Wortarten ohne Bild und im Satz, Pronomen, Zeitformen (Gegenwart und Vergangenheit, auch unregelmäßig: gehen – ging). Mathe: Große Zahlen bis 1000, mit Hundertern rechnen (352 + 300, 370 + _ = 400), schriftlich plus und minus, Geteiltaufgaben, Ergänzen bis 100, das Doppelte und die Hälfte bis 100, Rechen-Mix (alle Rechenarten bis 100, mit Platzhaltern: 42 : _ = 6, 34 + _ = 61), Zehner und Einer bündeln und zerlegen, Nachbarzehner, Plus und Minus zweistellig, Weiterzählen in 100er-, 50er- und 25er-Schritten, Vergleichen bis 1000, Umrechnen (m und cm, € und ct, Stunden und Minuten) |
 | 4. Klasse | Deutsch: ss oder ß, das oder dass, Verben als Nomen (das Schwimmen), Artikel, Perfekt mit habe oder bin, alle vier Zeitformen. Mathe: Große Zahlen bis zur Million, mit Tausendern rechnen, schriftlich bis zur Million und mit drei Zahlen, Zehnereinmaleins, Malnehmen durch Zerlegen, Teilen mit Rest, große Schritte, Vergleichen bis zur Million, kg, km und l, Brüche (½ kg, ¾ h) und Kommazahlen (2,50 €) |
 
@@ -31,7 +31,7 @@ Jedes Spiel gehört zu den Klassen von seiner ersten bis zu seiner letzten Stufe
 
 Spiele, die erst in einer höheren Klasse beginnen (z. B. Zahlenhaus oder Einmaleins), erscheinen für jüngere Kinder, sobald sie in einem passenden Spiel alle Aufgaben ihrer Klasse geschafft haben – also dort auf den Stufen der höheren Klasse angekommen sind. Passend heißt: ein Spiel aus demselben Bereich (Zahlen-Blick oder Zahlen bauen öffnen das Zahlenhaus, Silben klatschen öffnet Merkwörter und Wörter verlängern). Hat der Bereich kein solches Spiel (Vergleichen, Einmaleins, Messen), reicht ein Spiel desselben Fachs. „Schriftlich rechnen“ öffnet sich zum Beispiel, wenn „Zehner rechnen“ bei den Hunderter-Aufgaben der 3. Klasse angekommen ist, „Zeitformen“ über die „Wortarten“. Das Kind sieht dann auf der Ergebnis-Seite „Neu: Spiel …!“. Einmal geöffnete Spiele bleiben offen, auch wenn es später wieder leichter wird. Zu leichte Spiele öffnen sich so nie.
 
-Sonst muss das Kind nichts einstellen. Auf der Startseite gibt es einen großen **Spielen**-Knopf, der das am längsten nicht gespielte Spiel startet. Darunter wählt das Kind in drei Schritten selbst:
+Sonst muss das Kind nichts einstellen. Auf der Startseite gibt es einen großen **Spielen**-Knopf. Er bietet jedes Mal ein anderes Spiel an, auf der aktuellen Stufe dieses Spiels: zufällig, aber bevorzugt Spiele, die das Kind noch kaum gespielt hat oder bei denen zuletzt öfter Hilfe nötig war. Das zuletzt gespielte Spiel kommt nie gleich wieder, und Spiele aus demselben Bereich sind seltener dran, damit die Themen abwechseln. Darunter wählt das Kind in drei Schritten selbst:
 
 1. **Fach:** Deutsch, Mathe oder Englisch
 2. **Bereich:** bei Deutsch *Laute üben*, *ABC üben*, *Richtig schreiben*, *Wörter und Sätze* und *Zu zweit*; bei Mathe *Mengen*, *Zehner und Einer*, *Große Zahlen*, *Zahlen finden*, *Vergleichen*, *Kopfrechnen*, *Rechnen*, *Einmaleins*, *Messen*, *Geld und Uhr* und *Diagramme*; bei Englisch *Hören und zeigen*, *Farben und Zahlen* und *Zu zweit*
@@ -44,7 +44,7 @@ Das ✕ im Spiel und „Anderes Spiel“ führen zurück zum Bereich, „← Zur
 - **Hilfe in Stufen statt sichtbarer Lösung:** Nach dem ersten Fehler gibt Momo einen Tipp (und liest ihn vor), nach dem zweiten erscheint eine ABC-Hilfe bzw. das Bild. Bei „Hören & tippen“ leuchtet nach drei Fehlversuchen der richtige Buchstabe. Falsch getippte Karten werden ausgegraut.
 - Nach einer richtigen Antwort geht es automatisch weiter.
 
-## Deutsch: die fünfzehn Spiele und ihre Stufen
+## Deutsch: die siebzehn Spiele und ihre Stufen
 
 | Spiel              | Was wird geübt?                       | Wie es schwerer wird                                                          |
 | ------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
@@ -56,6 +56,8 @@ Das ✕ im Spiel und „Anderes Spiel“ führen zurück zum Bereich, „← Zur
 | Wörter verlängern  | d oder t, g oder k, b oder p am Wortende: „Hun?“ – verlängern: Hunde | d/t → g/k und b/p → gemischt → ohne Bild → Eigenschaftswörter (gelb – gelbe) → alles |
 | Schreib-Detektiv   | Rechtschreibregeln an einer Lücke: „So?e“ – nn oder n? | doppelte Mitlaute (Sonne, Hose) und i/ie mit Bild (2. Klasse) → ck/k, tz/z, ä/e und äu/eu mit verwandtem Wort (Bäume – Baum) (3. Klasse) → ss/ß, das/dass im Satz, alles gemischt (4. Klasse) |
 | Wortarten          | Nomen, Verb, Adjektiv bestimmen, später Pronomen und Artikel | einzelne Wörter mit Bild: Nomen/Verb, Nomen/Adjektiv, alle drei (2. Klasse) → ohne Bild, im Satz, Pronomen (3. Klasse) → Verben als Nomen („das Schwimmen“, „beim Lesen“), Gefühle als Nomen, Artikel (4. Klasse) |
+| der, die, das      | Begleiter (Artikel) zu Nomen mit Bild | der, die oder das? (Kl. 1) → ein oder eine? → Person, Tier, Ding oder Pflanze? (wie im Arbeitsheft, Kl. 2) → ohne Bild → Begleiter in der Mehrzahl (immer die) → gemischt |
+| Einzahl und Mehrzahl | Ein Hund – viele Hunde; was sich ändert, wird nach dem Lösen markiert (Hand – H**ä**nd**e**) | eins oder viele? (Kl. 1) → Mehrzahl finden (Kl. 2) → mit Umlaut (Hand – Hände) → Einzahl finden (Bilder – Bild) → mit Begleiter (der Ball – die Bälle) → ohne Bild → gemischt |
 | Zeitformen         | Verbformen in Sätzen: „Heute spiele ich Fußball. Gestern … ich Fußball.“ | Vergangenheit regelmäßig (spielte), unregelmäßig (ging), Gegenwart oder Vergangenheit? (3. Klasse) → Perfekt (habe gespielt, bin gegangen), habe oder bin?, alle vier Zeitformen benennen (4. Klasse) |
 | Wer fehlt?         | Lücken in einer ABC-Reihe füllen      | 4er- bis 8er-Reihen, 1 bis 3 Lücken, mehr Auswahl                             |
 | ABC-Nachbarn       | Vorgänger, Nachfolger, „dazwischen“   | danach → davor → gemischt → dazwischen, 3 bis 5 Karten                        |
@@ -64,7 +66,7 @@ Das ✕ im Spiel und „Anderes Spiel“ führen zurück zum Bereich, „← Zur
 | Quatschwort-Echo 👥 | Fantasiewörter nachsprechen           | 2 bis 5 Silben, schwierige Lautverbindungen, zwei Wörter                      |
 | Mitmach-Spiel 👥   | Bewegungsfolgen nachmachen            | 2 bis 5 Bewegungen, auch rückwärts                                            |
 
-## Mathe: die achtundzwanzig Spiele (Zahlenraum bis 100, in der 3. und 4. Klasse bis 1000 und bis zur Million)
+## Mathe: die einunddreißig Spiele (Zahlenraum bis 100, in der 3. und 4. Klasse bis 1000 und bis zur Million)
 
 Die Aufgaben orientieren sich an typischen Arbeitsheft-Seiten der 2. Klasse.
 
@@ -87,6 +89,7 @@ Beim Vergleichen hilft Momo nach dem zweiten Fehler mit Paaren: Die Dinge ohne P
 | Zahlen-Blick | Zehnerstangen und Einerwürfel ansehen, Zahl wählen | bis 20 → bis 50 → bis 99, Zahlendreher als Falle (74 statt 47), Einer manchmal vor den Zehnern, volle Zehner und 100 |
 | Zahlenhaus   | Stellenwert: Wie viele Zehner/Einer hat 47? „4 Zehner und 7 Einer“ → Zahl | erst Zehner, dann Einer, gemischt, „7 Einer und 4 Zehner“ (umgekehrte Reihenfolge), Bündeln (3 Zehner und 12 Einer = 42), Zerlegen (47 = 40 + 7) (ab Bündeln 3. Klasse) |
 | Zahlen bauen | Eine Zahl mit + und − im Zahlenhaus legen         | bis 20 → bis 99, Zahl nur hören, 10 mehr/weniger, 1 mehr/weniger, gemischt ohne sichtbare Startzahl |
+| Rechenrahmen | Zahlen und Aufgaben am Rechenrahmen (10 Kugeln pro Reihe, je 5 rot und 5 blau) | Zahl ablesen bis 20 → Plusaufgabe ablesen bis 20 (4 + 3, die gelben Kugeln kommen dazu) (1. Klasse) → Zahl ablesen bis 100 → Zahl selbst schieben (volle Reihen und Kugeln) → Plusaufgabe ablesen bis 100 (24 + 3) → zurück und vor zum Nachbarzehner (46 − _ = 40, 46 + _ = 50) → „Immer 2 zurück zum Nachbarzehner: 32, 22 – welche Zahl passt?“ → gemischt (2. Klasse) |
 
 **Zahlen finden**
 
@@ -121,8 +124,12 @@ Falsche Antworten sind auch hier typische Fehler: Zehner vergessen (8 + 5 = 3), 
 | -------------- | ------------------------------------ | -------------------- |
 | Zehner rechnen | Mit Zehnerzahlen rechnen, später mit Hundertern und Tausendern | 50 + 30, 70 − 20, 52 + 30, 76 − 20, bis zum Nachbarzehner (32 + _ = 40), zurück (33 − _ = 30), gemischt (2. Klasse) → 300 + 400, 352 + 300, bis zum Nachbarhunderter (370 + _ = 400) (3. Klasse) → 3000 + 4000, bis zum Nachbartausender, 300 000 + 400 000 (4. Klasse) |
 | Über den Zehner | Plus und Minus mit Zehnerübergang, über den vollen Zehner | 7 + 5, 13 − 5, 38 + 5, 52 − 7, in Schritten (38 + 2 + 3), zweistellig ohne und mit Übergang (34 + 25, 38 + 25, 62 − 27), gemischt (zweistellig 3. Klasse) |
+| Rechen-Päckchen | Plus und Minus ohne Zehnerübergang mit der „kleinen Schwester“ (4 + 3 = 7 → 34 + 3), Päckchen erkennen | Schwesteraufgaben bis 20 (1. Klasse) → kleine Schwester plus, minus → ohne Schwester (34 + 3, 37 − 5) → Päckchen weiterrechnen (5 + 4, 15 + 4, 35 + 4) → „Welche Aufgabe passt ins Päckchen?“ → Päckchen mit Lücke (_ + 6 = 77) → gemischt (2. Klasse) |
+| Punktebild | Fünf Aufgaben der Reihe nach rechnen, die Ergebnisse im Bild antippen; jede Antwort zieht eine Linie, am Ende ist ein Bild fertig (Stern, Haus, Rakete, Diamant, Brief) | bis 20 (1. Klasse) → plus bis 100 ohne Übergang → minus → gemischt → mit Zehnern (34 + 20) → über den Zehner (38 + 5) → alles gemischt (2. Klasse) |
 | Rechen-Mix | Alle vier Rechenarten bis 100, auch mit Platzhaltern (3. Klasse) | Geteilt mit Platzhalter (42 : _ = 6) → Mal und Geteilt gemischt → mit Platzhaltern (_ · 7 = 42) → Plus und Minus mit Platzhaltern (34 + _ = 61) → alle Rechenarten → alle mit Platzhaltern |
 | Schriftlich rechnen | Schriftliche Addition und Subtraktion untereinander, mit Stellentafel-Spalten und Überträgen | plus mit einem, dann mehreren Überträgen, minus (bis 1000, 3. Klasse) → bis 100 000, drei Zahlen plus, plus und minus bis zur Million (4. Klasse) |
+
+Am Rechenrahmen zeigt Momo nach dem ersten Fehler, wie man zählt (erst die vollen Reihen, dann die Kugeln), danach stehen 10, 20, 30 … an den Reihen; beim Nachbarzehner leuchten die Kugeln, die weg müssen oder noch fehlen. Bei den Rechen-Päckchen hilft nach einem Fehler die kleine Schwester. Beim Punktebild ist ein Bild ein Stern wert, wenn alle fünf Aufgaben ohne Fehler klappen; die Hilfe gilt immer der Aufgabe, die gerade dran ist. Die übrigen Punkte tragen typische Fehler (ein Zehner zu viel, Zahlendreher, Zehner beim Übergang vergessen).
 
 Beim schriftlichen Rechnen zeigt Momo für das Ergebnis ein Kästchen pro Spalte, so verrät die Länge nichts. Falsche Antworten sind die typischen Fehler: Übertrag vergessen, beim Minus die kleinere von der größeren Ziffer abgezogen, Übertrag beim Minus vergessen. Nach dem zweiten Fehler erscheinen die Überträge klein über dem Strich, nach dem dritten rechnet Momo die Einer-Spalte vor.
 
@@ -213,6 +220,11 @@ Momo ist ein kleines Haustier, um das sich das Kind kümmert:
 - **Momos Schatzkiste:** Übrige Sterne kann das Kind für Sachen ausgeben, die Momo anzieht (Blume, Schleife, Schal, Sonnenbrille, Kappe, Zauberhut, Krone; 8–70 ⭐), und für einen **Ball**: Wird er angetippt, rollt er weg und Momo hoppelt hinterher. Kaufen braucht zwei Tipper, damit keine Sterne aus Versehen weg sind. Angezogenes kann jederzeit zurück in die Kiste.
 - Mit insgesamt gesammelten Sternen werden neue Samen, bis zu sechs Beete und Gartenschätze (Schmetterling, Sonnenblume, Häuschen, Regenbogen …) freigeschaltet.
 - **Warum es nicht zu leicht ist:** In 5 Minuten schafft ein Kind leicht 15–30 Aufgaben und damit viele Sterne. Deshalb kosten Samen mehr, wachsen in echter Zeit und machen nur wenig satt; die Beete und das Warten sind die Grenze, nicht die Sterne. Was übrig bleibt, landet in der Schatzkiste.
+- **Überraschungen im Garten, Schritt für Schritt:** Nach und nach kommen 16 neue Dinge in den Garten, **höchstens eines pro Tag**. Dafür muss das Kind an diesem Tag mindestens 6 Sterne gesammelt haben und insgesamt genug Sterne haben (die Schwelle steigt von 10 bis 420 ⭐). Wer ein paar Tage nicht spielt, verpasst nichts. Die Ergebnis-Seite meldet „Neu: im Garten: …!“, und im Garten steht, was für die nächste Überraschung noch fehlt.
+  - **Sammelalbum mit Besuchern:** Marienkäfer, Schmetterling, Schnecke, Frosch, Vogel, Biene, Igel, Eule, Eichhörnchen, Fuchs, Glühwürmchen und Momos Freundin Lotte kommen zu Besuch, je nach Wetter, Jahreszeit, Tageszeit und Beeten (Schnecken mögen Regen und Salat, die Eule kommt abends). Antippen klebt sie ins Album. Jedes Tier kann immer kommen, nur unterschiedlich oft; das Album verrät, wann es gern kommt.
+  - **Wetter und Jahreszeiten** nach dem echten Datum und der Uhrzeit: Sonne, Wolken, Regen, im Winter Schnee, abends und nachts dunkler Himmel mit Mond. Regen gießt die Beete von selbst.
+  - **Momos Küche:** Zwei oder drei Ernte-Sachen in den Topf, dann kochen. Sieben Rezepte (z. B. Salat-Schüssel aus Salat und Möhre, Kürbissuppe, Möhrenkuchen) werden nach und nach entdeckt und stehen dann im Kochbuch. Gerichte machen Momo satter und froher als rohes Futter. Passt die Mischung nicht, geht nichts verloren.
+  - **Spielen mit Momo:** Verstecken (Momo versteckt sich hinter einem Baum, später gibt es mehr Verstecke), Möhren pflücken (20 Sekunden, mit Rekord) und Kunststücke, die Momo beim Ballspielen lernt (Purzelbaum, Winken, Hochsprung, Tanzen). Das macht Momo fröhlich, gibt aber keine Sterne und kein Futter.
 - Ein Ausrufezeichen am „Garten“-Knopf zeigt, wenn etwas reif ist, Durst hat oder Momo Hunger hat.
 
 ## Für Erwachsene
@@ -280,7 +292,7 @@ npm run test:browser
 - `math.js`: Ansichten und Hilfen der Mathe-Spiele (Zehnerstangen, Zahlenstrahl, Hundertertafel, Geld, Uhr, Diagramme)
 - `deutsch.js`: Ansichten und Hilfen der Spiele „Silben klatschen“ und „Wörter verlängern“
 - `english.js`: Ansichten und Hilfen der Englisch-Spiele (Bildkarten, gezeichnete Farben und Formen, Würfelbilder, Muster-Reihen)
-- `garden.js` / `garden.css`: Momos Garten mit Pflanzen, Gießen, Ernten, Füttern per Ziehen, Wunsch, Ball und Schatzkiste
+- `garden.js` / `garden.css`: Momos Garten mit Pflanzen, Gießen, Ernten, Füttern per Ziehen, Wunsch, Ball und Schatzkiste, Wetter, Besuchern und Album, Küche, Verstecken, Möhren pflücken und Kunststücken
 - `report.js`: Lernstand-Seite für Eltern
 - `audio/laute/`: die Laute als Tondateien
 - `tools/`: Import der Laute aus KLettres, ZIP-Hilfe für `build-zip.bat`

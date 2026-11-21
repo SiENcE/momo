@@ -542,13 +542,43 @@ test("unlocks, beds and the recommended game follow progress", () => {
   assert.ok(C.newlyUnlocked(salad - 1, salad).some((x) => x.name === "Salat-Samen"));
   assert.equal(C.nextUnlock(0).at, C.UNLOCKS[0].at);
   assert.equal(C.nextUnlock(100000), null);
+});
+
+test("the play button picks varied games, favouring new ones and those that need practice", () => {
+  const random = seeded(11);
+  const now = 10 * 86400000;
   const state = C.defaultState();
-  assert.equal(C.recommendedGame(state), "type");
-  state.lastPlayed = Object.fromEntries(C.ACTIVITIES.map((x, i) => [x.id, 10 + i]));
-  state.lastPlayed.initial = 3;
-  state.lastPlayed.memory = 1;
-  assert.equal(C.recommendedGame(state), "initial");
-  assert.ok(!C.ACTIVITIES.find((x) => x.id === C.recommendedGame(state)).together);
+  C.setGrade(state, 2);
+  const draw = (times = 400) => {
+    const counts = {};
+    for (let i = 0; i < times; i++) {
+      const id = C.recommendedGame(state, now, random);
+      counts[id] = (counts[id] || 0) + 1;
+    }
+    return counts;
+  };
+  // A fresh start: many different games, never a game played together.
+  const fresh = draw();
+  assert.ok(Object.keys(fresh).length > 15);
+  for (const id of Object.keys(fresh)) {
+    assert.ok(!C.ACTIVITIES.find((x) => x.id === id).together, id);
+    assert.ok(C.isOpen(id, 2, state), id);
+  }
+  // Never the game played last; its category comes up less often.
+  state.lastPlayed = { initial: now - 60000 };
+  const after = draw();
+  assert.equal(after.initial, undefined);
+  assert.ok((after.type || 0) < (after.missing || 0) + (after.neighbor || 0));
+  // Hardly played and struggling beats much played and always right.
+  const stats = (tasks, ok) => ({ tasks, ok, mistakes: 0, ms: 0, recent: Array(20).fill(1).fill(0, ok), levels: [], last: now });
+  state.lastPlayed = { initial: now - 60000, count: now - 3600000, clock: now - 3600000 };
+  state.stats.games.count = stats(300, 20);
+  state.stats.games.clock = stats(300, 8);
+  const weighted = draw(2000);
+  assert.ok((weighted.clock || 0) > 2 * (weighted.count || 0));
+  // The defaults (now, Math.random) work too.
+  const drawn = C.recommendedGame(C.defaultState());
+  assert.ok(C.ACTIVITIES.some((x) => x.id === drawn));
 });
 
 test("learning statistics count tasks, sounds, confusions, levels and days", () => {
@@ -1462,4 +1492,295 @@ test("grade 3: completing to 100, das Doppelte und die Hälfte, Rechen-Mix with 
     else assert.ok(op === "+" || op === "−");
     steps(q);
   });
+});
+
+test("bead frame, packets and dot pictures follow the workbook pages", () => {
+  const random = seeded(23);
+  const calc = (x, op, y) => (op === "+" ? x + y : x - y);
+  const term = (text) => {
+    const [x, op, y] = text.split(" ");
+    return calc(Number(x), op, Number(y));
+  };
+  for (let level = 0; level <= C.maxLevel("abacus"); level++)
+    for (let i = 0; i < 60; i++) {
+      const config = C.LEVELS.abacus[level];
+      const q = C.makeQuestion("abacus", level, null, random);
+      assert.equal(q.rows * 10, config.max);
+      if (q.ask === "read") assert.equal(q.beads, Number(q.answer));
+      if (q.ask === "read") assert.ok(q.choices.every((x) => Number(x) >= 1 && Number(x) <= config.max));
+      if (q.ask === "set") {
+        assert.deepEqual(q.start, { tens: 0, ones: 0 });
+        assert.equal(q.target.tens * 10 + q.target.ones, Number(q.answer));
+      }
+      if (q.ask === "task") {
+        // The added beads stay in the row: no crossing, and every card is a plus task.
+        assert.ok((q.a % 10) + q.b <= 10 && q.a % 10 > 0);
+        assert.equal(q.answer, `${q.a} + ${q.b}`);
+        assert.ok(q.choices.every((x) => /^\d+ \+ \d+$/.test(x) && term(x) <= config.max));
+        assert.equal(q.say[q.answer], C.numberWord(q.a) + " plus " + C.numberWord(q.b));
+      }
+      if (q.ask === "toTen") {
+        const [n, op, , , ten] = q.parts;
+        assert.equal(ten % 10, 0);
+        assert.equal(calc(n, op, Number(q.answer)), ten);
+        assert.equal(Math.abs(ten - n) < 10, true);
+      }
+      if (q.ask === "pattern") {
+        const ones = q.back ? q.k : 10 - q.k;
+        for (const n of q.examples) assert.equal(n % 10, ones);
+        // Exactly one card fits the rule, and it is not one of the examples.
+        assert.deepEqual(q.choices.filter((x) => Number(x) % 10 === ones), [q.answer]);
+        assert.ok(!q.examples.includes(Number(q.answer)));
+      }
+    }
+  for (let level = 0; level <= C.maxLevel("packets"); level++)
+    for (let i = 0; i < 60; i++) {
+      const q = C.makeQuestion("packets", level, null, random);
+      const max = C.LEVELS.packets[level].max || 100;
+      if (q.parts) {
+        const [a, op, b] = q.parts;
+        assert.equal(calc(a, op, b), Number(q.answer));
+        // No crossing: the ones work like the small sister.
+        assert.ok(op === "+" ? (a % 10) + b <= 9 : a % 10 > b);
+        if (q.ask === "sister") assert.ok(q.known.text.startsWith(`${a % 10} ${op} ${b} = `));
+        assert.ok(q.choices.every((x) => Number(x) >= 1 && Number(x) <= max));
+      }
+      if (q.rows) {
+        // Every row of a packet keeps its ones; the tens grow.
+        const rows = q.rows.map((row) => row.map((x, k) => (x === null ? (q.ask === "fit" ? null : Number(q.answer)) : x)));
+        for (const [a, op, b, , r] of rows) {
+          assert.equal(calc(a, op, b), r);
+          assert.equal(a % 10, q.s);
+          assert.equal(b, q.b);
+        }
+        assert.equal(rows[0][0], q.s);
+        for (let k = 1; k < rows.length; k++) assert.ok(rows[k][0] > rows[k - 1][0]);
+      }
+      if (q.ask === "fit") {
+        // Only the right card has the same ones, the same sign and number.
+        const fits = (x) => {
+          const [a, op, b] = x.split(" ");
+          return Number(a) % 10 === q.s && op === q.rows[0][1] && Number(b) === q.b;
+        };
+        assert.deepEqual(q.choices.filter(fits), [q.answer]);
+        assert.ok(!q.rows.some((row) => `${row[0]} ${row[1]} ${row[2]}` === q.answer));
+      }
+    }
+  for (let level = 0; level <= C.maxLevel("dots"); level++)
+    for (let i = 0; i < 40; i++) {
+      const config = C.LEVELS.dots[level];
+      const q = C.makeQuestion("dots", level, null, random);
+      const max = config.max || 100;
+      assert.equal(q.tasks.length, 5);
+      assert.equal(new Set(q.choices).size, config.choices);
+      assert.deepEqual(q.order, q.tasks.map((t) => String(t.result)));
+      for (const t of q.tasks) {
+        assert.ok(config.ops.includes(t.op));
+        assert.equal(calc(t.a, t.minus ? "-" : "+", t.b), t.result);
+        assert.ok(t.result >= 1 && t.result <= max);
+        const crossed = Math.floor(t.a / 10) !== Math.floor(t.result / 10);
+        if (t.op === "+" || t.op === "-") assert.ok(!crossed && t.result % 10 !== 0, t.text);
+        if (t.op.startsWith("cross")) assert.ok(crossed && t.result % 10 !== 0, t.text);
+        assert.ok(t.speech && t.tip.speech && t.help.speech);
+      }
+      // The results are the first dots, on the corners of the shape, in order.
+      q.order.forEach((value, k) => {
+        assert.equal(q.dots[k].value, value);
+        assert.deepEqual([q.dots[k].x, q.dots[k].y], q.path[k]);
+      });
+      // Dots never overlap (a button is about 16 units wide).
+      for (const a of q.dots)
+        for (const b of q.dots) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 16, q.shape);
+    }
+  // Two pictures in a row never have the same shape.
+  let previous = null;
+  for (let i = 0; i < 30; i++) {
+    const q = C.makeQuestion("dots", 3, previous, random);
+    assert.notEqual(q.shape, previous?.shape);
+    previous = q;
+  }
+});
+
+test("articles and plurals: right forms, typical slips, one right card", () => {
+  const random = seeded(31);
+  const icons = C.NOUNS.map((x) => x.icon);
+  assert.equal(new Set(icons).size, icons.length);
+  for (const noun of C.NOUNS) {
+    assert.ok(["der", "die", "das"].includes(noun.article), noun.word);
+    assert.ok(noun.group === null || C.NOUN_GROUPS[noun.group], noun.word);
+    assert.ok(/^[A-ZÄÖÜ]/.test(noun.word) && /^[A-ZÄÖÜ]/.test(noun.plural), noun.word);
+  }
+  const byWord = Object.fromEntries(C.NOUNS.map((x) => [x.word, x]));
+  for (let level = 0; level <= C.maxLevel("article"); level++)
+    for (let i = 0; i < 60; i++) {
+      const q = C.makeQuestion("article", level, null, random);
+      const noun = byWord[q.word];
+      if (q.ask === "group") {
+        assert.equal(q.answer, noun.group);
+        assert.deepEqual([...q.choices].sort(), Object.keys(C.NOUN_GROUPS).sort());
+      } else if (q.ask === "indefinite") assert.equal(q.answer, noun.article === "die" ? "eine" : "ein");
+      else {
+        // In the plural the article is always die.
+        assert.equal(q.answer, q.plural ? "die" : noun.article);
+        assert.equal(q.shown, q.plural ? noun.plural : noun.word);
+        if (q.plural) assert.notEqual(noun.plural, noun.word);
+      }
+    }
+  for (let level = 0; level <= C.maxLevel("plural"); level++)
+    for (let i = 0; i < 60; i++) {
+      const config = C.LEVELS.plural[level];
+      const q = C.makeQuestion("plural", level, null, random);
+      const noun = byWord[q.word];
+      // Words with the same form in both (Mädchen) or an -s plural after a vowel are never asked.
+      assert.notEqual(noun.plural, noun.word);
+      assert.ok(!/[aiouy]$/.test(noun.word), noun.word);
+      if (config.umlaut) assert.ok(/[äöü]/i.test(noun.plural) && !/[äöü]/i.test(noun.word), noun.word);
+      if (q.ask === "count") assert.equal(q.answer, q.many ? noun.plural : noun.word);
+      if (q.ask === "plural") {
+        assert.equal(q.answer, noun.plural);
+        // A noun's real plural never shows up as a slip of another card.
+        assert.equal(q.choices.filter((x) => x === noun.plural).length, 1);
+      }
+      if (q.ask === "singular") assert.equal(q.answer, noun.word);
+      if (q.ask === "withArticle") {
+        assert.equal(q.answer, `die ${noun.plural}`);
+        assert.equal(q.choices.filter((x) => x.startsWith("die ") && x.endsWith(` ${noun.plural}`)).length, 1);
+      }
+    }
+});
+
+test("garden discoveries open one a day, with stars of that day, never all at once", () => {
+  const state = C.defaultState();
+  const day = (d, h = 10) => new Date(2026, 5, d, h).getTime();
+  const earn = (now, stars) => {
+    for (let i = 0; i < stars; i++) {
+      C.recordTask(state, { mode: "count", level: 0, startLevel: 0, firstTry: true, mistakes: 0, ms: 1000 }, now);
+      state.stars++;
+      state.totalStars++;
+    }
+  };
+  // Stars of the day, but not enough in total yet.
+  earn(day(1), C.DISCOVER_DAILY);
+  assert.ok(C.DISCOVERIES[0].at > state.totalStars);
+  assert.equal(C.discoverStep(state, day(1)), null);
+  assert.equal(C.discoverNext(state, day(1)).total, C.DISCOVERIES[0].at - state.totalStars);
+  state.totalStars = 1000;
+  // Plenty of stars in total, but the stars of today count.
+  const fresh = day(2);
+  assert.equal(C.discoverStep(state, fresh), null);
+  earn(fresh, C.DISCOVER_DAILY - 1);
+  assert.equal(C.discoverStep(state, fresh), null);
+  assert.equal(C.discoverNext(state, fresh).today, 1);
+  earn(fresh, 1);
+  assert.equal(C.discoverStep(state, fresh).id, C.DISCOVERIES[0].id);
+  assert.equal(state.discover.stage, 1);
+  // Only one step per day, however much the child plays.
+  earn(fresh, 50);
+  assert.equal(C.discoverStep(state, fresh), null);
+  assert.equal(C.discoverNext(state, fresh).tomorrow, true);
+  // The next day (even after a pause of a week) opens the next one.
+  earn(day(9), C.DISCOVER_DAILY);
+  assert.equal(C.discoverStep(state, day(9)).id, C.DISCOVERIES[1].id);
+  // Thresholds rise; every step names a known feature.
+  for (let i = 1; i < C.DISCOVERIES.length; i++) assert.ok(C.DISCOVERIES[i].at > C.DISCOVERIES[i - 1].at);
+  for (const visitor of C.VISITORS) assert.ok(C.DISCOVERIES.some((x) => x.id === visitor.from), visitor.id);
+  for (const recipe of C.RECIPES) assert.ok(C.DISCOVERIES.some((x) => x.id === recipe.from), recipe.id);
+  // Saved and sanitized strictly.
+  const clean = C.sanitizeState(JSON.parse(JSON.stringify(state)));
+  assert.deepEqual(clean.discover, state.discover);
+  assert.deepEqual(C.sanitizeState({ version: 2, discover: { stage: 999, day: "x" } }).discover, {
+    stage: C.DISCOVERIES.length,
+    day: "",
+  });
+});
+
+test("visitors come by weather and garden, stay for their window and fill the album", () => {
+  const state = C.defaultState();
+  const at = new Date(2026, 6, 1, 12).getTime();
+  assert.equal(C.visitorAt(state, at), null);
+  state.discover.stage = C.DISCOVERIES.length;
+  const seen = new Set();
+  let some = 0;
+  for (let w = 0; w < 600; w++) {
+    const now = at + w * 10 * 60000;
+    const visitor = C.visitorAt(state, now);
+    if (!visitor) continue;
+    some++;
+    seen.add(visitor.id);
+    // The same visitor during its whole window.
+    assert.equal(C.visitorAt(state, now + 9 * 60000)?.id, visitor.id);
+    assert.ok(visitor.x >= 10 && visitor.x <= 90 && visitor.y >= 15 && visitor.y <= 70);
+  }
+  assert.ok(some > 300 && some < 500, String(some));
+  // Over a few days every visitor shows up at least once.
+  assert.equal(seen.size, C.VISITORS.length);
+  // Collecting: new, then gone for this window, again later.
+  let now = at;
+  while (!C.visitorAt(state, now)) now += 10 * 60000;
+  const visitor = C.visitorAt(state, now);
+  assert.equal(C.collectVisitor(state, now), "new");
+  assert.equal(state.album[visitor.id], 1);
+  assert.equal(C.visitorAt(state, now), null);
+  assert.equal(C.collectVisitor(state, now), "gone");
+  // Weather: rain waters dry beds, snow only in winter.
+  for (let h = 0; h < 2000; h++) {
+    const time = new Date(2026, 0, 1).getTime() + h * 3600000;
+    const weather = C.weatherAt(time);
+    assert.ok(["sun", "cloud", "rain", "snow"].includes(weather));
+    if (weather === "snow") assert.equal(C.seasonAt(time), "winter");
+    if (weather === "rain") assert.notEqual(C.seasonAt(time), "winter");
+  }
+  assert.equal(C.seasonAt(new Date(2026, 3, 1).getTime()), "spring");
+  assert.equal(C.daytimeAt(new Date(2026, 3, 1, 22).getTime()), "night");
+});
+
+test("the kitchen turns foods into dishes; a wrong mix keeps everything", () => {
+  const state = C.defaultState();
+  state.food = { salad: 1, carrot: 3, apple: 1 };
+  assert.equal(C.cook(state, ["salad", "carrot"]).result, "nothing");
+  state.discover.stage = C.DISCOVERIES.findIndex((x) => x.id === "kitchen") + 1;
+  assert.equal(C.cook(state, ["carrot", "apple"]).result, "nothing");
+  assert.deepEqual(state.food, { salad: 1, carrot: 3, apple: 1 });
+  // Recipes of later steps are not known yet.
+  assert.equal(C.cook(state, ["carrot", "carrot", "apple"]).result, "nothing");
+  assert.equal(C.cook(state, ["salad", "salad"]).result, "missing");
+  const bowl = C.cook(state, ["carrot", "salad"]);
+  assert.equal(bowl.result, "dish");
+  assert.equal(bowl.first, true);
+  assert.deepEqual(state.food, { carrot: 2, apple: 1, bowl: 1 });
+  assert.deepEqual(state.recipes, ["bowl"]);
+  // Dishes feed Momo more than raw food.
+  state.pet = { full: 20, joy: 20, updatedAt: 1 };
+  assert.ok(["eaten", "wish"].includes(C.feedPet(state, "bowl", 1)));
+  assert.ok(state.pet.full >= 20 + C.RECIPES[0].full);
+  assert.equal(state.food.bowl, undefined);
+  // Every recipe uses known crops and is unique.
+  const keys = C.RECIPES.map((x) => [...x.needs].sort().join());
+  assert.equal(new Set(keys).size, keys.length);
+  for (const recipe of C.RECIPES) for (const id of recipe.needs) assert.ok(C.CROPS.some((c) => c.id === id));
+  // Dishes and recipes survive a reload; unknown ones are dropped.
+  state.food.cake = 2;
+  const clean = C.sanitizeState({ ...JSON.parse(JSON.stringify(state)), recipes: ["bowl", "nope"], food: { cake: 2, nope: 1 } });
+  assert.deepEqual(clean.recipes, ["bowl"]);
+  assert.deepEqual(clean.food, { cake: 2 });
+});
+
+test("playing with Momo: hiding spots grow, carrots keep a record, ball games teach tricks", () => {
+  const state = C.defaultState();
+  state.discover.stage = C.DISCOVERIES.findIndex((x) => x.id === "hide") + 1;
+  assert.equal(C.hideSpots(state).length, 3);
+  C.foundMomo(state, 1);
+  assert.equal(state.play.found, 1);
+  assert.equal(C.pickedCarrots(state, 7, 1), true);
+  assert.equal(C.pickedCarrots(state, 5, 1), false);
+  assert.equal(state.play.best, 7);
+  state.wardrobe.owned.push("ball");
+  for (let i = 0; i < 10; i++) C.playPet(state, 1);
+  assert.equal(state.play.balls, 10);
+  assert.deepEqual(C.learnedTricks(state), []);
+  state.discover.stage = C.DISCOVERIES.length;
+  assert.deepEqual(C.learnedTricks(state).map((x) => x.id), ["roll", "wave"]);
+  assert.equal(C.hideSpots(state).length, 5);
+  const clean = C.sanitizeState(JSON.parse(JSON.stringify(state)));
+  assert.deepEqual(clean.play, state.play);
 });

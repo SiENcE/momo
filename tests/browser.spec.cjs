@@ -62,7 +62,9 @@ async function solve(page) {
   else if (q.mode === "missing")
     for (const letter of q.answers) await task(page, letter).click();
   else if (together(q.mode)) await page.locator("#echo-done").click();
-  else if (q.mode === "build") {
+  else if (q.mode === "dots")
+    for (const value of q.order) await task(page, value).click();
+  else if (q.mode === "build" || q.start?.tens != null) {
     await lay(page, q.target.tens - q.start.tens, q.target.ones - q.start.ones);
     await page.locator("#build-done").click();
   } else if (q.mode === "lay") {
@@ -88,7 +90,7 @@ async function wrong(page) {
   const q = await question(page);
   if (together(q.mode)) return page.locator("#echo-retry").click();
   // The start never equals the target, so checking right away is wrong.
-  if (q.mode === "build" || q.mode === "lay") return page.locator("#build-done").click();
+  if (q.mode === "build" || q.mode === "lay" || q.start) return page.locator("#build-done").click();
   const options =
     q.keys ||
     q.cards ||
@@ -221,7 +223,7 @@ test("nothing gives the solution away by default", async ({ page }) => {
       const q = await question(page);
       // The number to find is nowhere on screen except on its answer card.
       if (mode === "bundle") await expect(page.locator(".rod-label").first()).toBeHidden();
-      if (["line", "chart", "steps", "adjacent", "calc", "units", "double"].includes(mode)) {
+      if (["line", "chart", "steps", "adjacent", "calc", "units", "double", "packets"].includes(mode)) {
         const shown = await page.evaluate(() =>
           [
             ...document.querySelectorAll(
@@ -310,7 +312,7 @@ test("rounds end after six tasks even without three stars", async ({ page }) => 
 test("typing: physical keys, gentle retries, highlighted key after three misses, no double reward", async ({
   page,
 }) => {
-  await page.locator("#start-button").click();
+  await openGame(page, "type");
   const q = await question(page);
   expect(q.mode).toBe("type");
   const others = q.keys.filter((x) => x !== q.answer);
@@ -413,7 +415,7 @@ test("parents see a continuous report of progress, strengths and weaknesses", as
 test("without a voice, a collapsed reading aid for adults appears", async ({
   page,
 }) => {
-  await page.locator("#start-button").click();
+  await openGame(page, "type");
   await expect(page.locator("#speech-notice")).toBeVisible();
   await expect(page.locator("#adult-cue")).toBeVisible();
   await expect(page.locator("#adult-cue")).not.toHaveAttribute("open");
@@ -643,7 +645,9 @@ test("first start asks for the grade; it sets the entry point and the games show
   await expect(page.locator("[data-category]")).toHaveCount(C.categoriesFor("mathe", 1).length);
   await expect(page.locator('[data-category="times"]')).toHaveCount(0);
   await page.locator('[data-category="tens"]').click();
-  await expect(page.locator("#menu-grid .activity-card")).toHaveCount(2);
+  await expect(page.locator("#menu-grid .activity-card")).toHaveCount(
+    C.categoriesFor("mathe", 1).find((x) => x.id === "tens").games.length,
+  );
   await expect(page.locator('.activity-card[data-activity="place"]')).toHaveCount(0);
   await expect(page.locator('.activity-card[data-activity="bundle"]')).toContainText("Stufe 1");
   // Adults see the grade, can't pick one without games, and see every level
@@ -660,7 +664,9 @@ test("first start asks for the grade; it sets the entry point and the games show
   await expect(page.locator("#grade-status")).toContainText("2. Klasse");
   await page.locator("#close-settings").click();
   // The open category now lists the games of grade 2, starting at its levels.
-  await expect(page.locator("#menu-grid .activity-card")).toHaveCount(3);
+  await expect(page.locator("#menu-grid .activity-card")).toHaveCount(
+    C.categoriesFor("mathe", 2).find((x) => x.id === "tens").games.length,
+  );
   await expect(page.locator('.activity-card[data-activity="bundle"]')).toContainText(
     `Stufe ${C.gradeStart("bundle", 2) + 1}`,
   );
@@ -727,7 +733,9 @@ test("menu: subject, then category, then game – and back the same way", async 
   await expect(page.locator("#menu-title")).toBeFocused();
   await page.locator('[data-category="tens"]').click();
   await expect(page.locator("#menu-title")).toHaveText("Zehner und Einer");
-  await expect(page.locator("#menu-grid .activity-card")).toHaveCount(3);
+  await expect(page.locator("#menu-grid .activity-card")).toHaveCount(
+    C.categoriesFor("mathe", 2).find((x) => x.id === "tens").games.length,
+  );
   await page.locator('.activity-card[data-activity="place"]').click();
   await expect(page.locator("#game-title")).toHaveText("Zahlenhaus");
   // Leaving a game goes back to its category, not to the start.
@@ -954,4 +962,137 @@ test("grade 3 shows the new games of grade 3, grade 2 opens them early", async (
   await expect(page.locator('[data-category="hearing"]')).toHaveCount(0);
   await page.locator(".brand").click();
   await expect(page.locator('[data-subject="englisch"]')).toBeVisible();
+});
+
+test("the play button opens the game it names and offers another one afterwards", async ({ page }) => {
+  const named = await page.locator("#start-button").getAttribute("data-activity");
+  const title = C.ACTIVITIES.find((x) => x.id === named).title;
+  await expect(page.locator("#start-button")).toContainText(title);
+  // Re-rendering the home screen keeps the offer.
+  await page.locator('.nav-button[data-view="garden"]').click();
+  await page.locator(".brand").click();
+  await expect(page.locator("#start-button")).toHaveAttribute("data-activity", named);
+  await page.locator("#start-button").click();
+  await expect(page.locator("#game-title")).toHaveText(title);
+  expect((await question(page)).mode).toBe(named);
+  await page.locator("#leave-game").click();
+  await page.locator(".brand").click();
+  await expect(page.locator("#start-button")).not.toHaveAttribute("data-activity", named);
+});
+
+test("dot pictures: results in order draw the shape, help is about the current task", async ({ page }) => {
+  await seedGrade(page, 2, { dots: 1 });
+  await openGame(page, "dots");
+  const q = await question(page);
+  const spare = q.choices.find((x) => !q.order.includes(x));
+  // A dot of a later task is not right yet either.
+  await task(page, q.order[1]).click();
+  await expect(page.locator("#feedback")).toHaveClass(/try-again/);
+  await expect(page.locator("#math-help")).toBeHidden();
+  await task(page, spare).click();
+  await expect(page.locator("#math-help")).toBeVisible();
+  await expect(page.locator("#math-help")).toHaveText(q.tasks[0].help.text);
+  await task(page, q.order[0]).click();
+  await expect(page.locator(".dot-task.done")).toHaveCount(1);
+  await expect(page.locator(".dot-task.current")).toHaveAttribute("data-task", "1");
+  await expect(page.locator(".dot-line")).toHaveCount(0);
+  await expect(page.locator("#math-help")).toBeHidden();
+  // The question itself stays the same until the picture is finished.
+  expect(await question(page)).toEqual(q);
+  await task(page, q.order[1]).click();
+  await expect(page.locator(".dot-line")).toHaveCount(1);
+  for (const value of q.order.slice(2)) await task(page, value).click();
+  await expect(page.locator(".dot-board")).toHaveClass(/finished/);
+  await expect(page.locator(".dot-line")).toHaveCount(5);
+  await expect(page.locator("#feedback")).toContainText(q.name);
+  await expect(page.locator("#total-stars")).toHaveText("0");
+});
+
+test("bead frame: rows and beads are pushed like tens and ones", async ({ page }) => {
+  const set = C.LEVELS.abacus.findIndex((x) => x.asks.join() === "set");
+  await seedGrade(page, 2, { abacus: set });
+  await openGame(page, "abacus");
+  const q = await question(page);
+  expect(q.ask).toBe("set");
+  await expect(page.locator("#abacus-frame .bead")).toHaveCount(100);
+  await expect(page.locator('[data-build="tens"][data-step="-1"]')).toBeDisabled();
+  await lay(page, q.target.tens + (q.target.tens < 9 ? 1 : -1), q.target.ones);
+  await page.locator("#build-done").click();
+  await expect(page.locator("#feedback")).toHaveClass(/try-again/);
+  await page.locator("#build-done").click();
+  await expect(page.locator("#count-tens")).toBeVisible();
+  await expect(page.locator("#feedback")).toContainText("vollen Reihen");
+  await lay(page, q.target.tens < 9 ? -1 : 1, 0);
+  await page.locator("#build-done").click();
+  await expect(page.locator("#feedback")).toHaveClass(/correct/);
+  await expect(page.locator("#feedback")).toContainText("volle Reihe");
+});
+
+test("packets: the fitting task fills the gap of the packet", async ({ page }) => {
+  const fit = C.LEVELS.packets.findIndex((x) => x.asks.join() === "fit");
+  await seedGrade(page, 2, { packets: fit });
+  await openGame(page, "packets");
+  const q = await question(page);
+  await expect(page.locator(".packet-row")).toHaveCount(4);
+  await wrong(page);
+  await expect(page.locator("#feedback")).toContainText("passt nicht");
+  await solve(page);
+  await expect(page.locator(".packet [data-reveal]")).toHaveText(q.answer);
+});
+
+test("plurals: a wrong form is named, the change is marked after solving", async ({ page }) => {
+  const umlaut = C.LEVELS.plural.findIndex((x) => x.umlaut);
+  await seedGrade(page, 2, { plural: umlaut });
+  await openGame(page, "plural");
+  const q = await question(page);
+  expect(q.ask).toBe("plural");
+  // The plural to find is nowhere on screen except on its card.
+  await expect(page.locator(".noun-row")).not.toContainText(q.answer);
+  await wrong(page);
+  await expect(page.locator("#feedback")).toContainText("passt nicht");
+  await expect(page.locator("#feedback")).toContainText("Sprich es laut");
+  await solve(page);
+  await expect(page.locator(".noun-row [data-reveal]")).toHaveText(q.answer);
+  // Hand – Hände: the umlaut and the ending are marked.
+  expect(await page.locator(".noun-row .word-change").count()).toBeGreaterThanOrEqual(1);
+});
+
+test("articles: groups as on the workbook page, rules after the second mistake", async ({ page }) => {
+  const group = C.LEVELS.article.findIndex((x) => x.asks.join() === "group");
+  await seedGrade(page, 2, { article: group });
+  await openGame(page, "article");
+  const q = await question(page);
+  expect(q.ask).toBe("group");
+  await expect(page.locator("#task-area [data-answer]")).toHaveCount(4);
+  await wrong(page);
+  await expect(page.locator("#feedback")).toContainText("passt nicht");
+  await expect(page.locator("#noun-help")).toBeHidden();
+  await wrong(page);
+  await expect(page.locator("#noun-help")).toBeVisible();
+  await expect(page.locator("#noun-help")).toContainText("Pflanzen wachsen");
+  await solve(page);
+  await expect(page.locator("#feedback")).toContainText(q.word);
+});
+
+test("a garden surprise opens after enough stars of the day and shows on the result screen", async ({ page }) => {
+  await page.evaluate((at) => {
+    const pad = (n) => String(n).padStart(2, "0");
+    const d = new Date();
+    const today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    localStorage.setItem(
+      "woerterwiese.v1",
+      JSON.stringify({ version: 2, stars: at, totalStars: at, stats: { days: { [today]: { tasks: 3, ok: 3, ms: 0 } } } }),
+    );
+  }, C.DISCOVERIES[0].at - 1);
+  await page.reload();
+  await openGame(page, "count");
+  for (let i = 0; i < 3; i++) {
+    const q = await solve(page);
+    if (i < 2) await nextTask(page, q);
+  }
+  await expect(page.locator("#result-view")).toBeVisible();
+  await expect(page.locator("#unlocked-rewards")).toContainText(`im Garten: ${C.DISCOVERIES[0].name}`);
+  // Only one surprise a day, however much the child plays.
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("woerterwiese.v1")));
+  expect(saved.discover.stage).toBe(1);
 });

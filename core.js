@@ -96,6 +96,9 @@
     { id: "double", icon: "🦋", title: "Doppelt und halb", color: "lavender", grades: { 2: 0, 3: 6 } },
     { id: "family", icon: "🔄", title: "Tausch und Umkehr", color: "peach", grades: { 2: 0 } },
     { id: "mix", icon: "🔀", title: "Rechen-Mix", color: "yellow", grades: { 3: 0 } },
+    { id: "abacus", icon: "🧮", title: "Rechenrahmen", color: "lavender", grades: { 1: 0, 2: 2 } },
+    { id: "packets", icon: "🎁", title: "Rechen-Päckchen", color: "mint", grades: { 1: 0, 2: 1 } },
+    { id: "dots", icon: "✏️", title: "Punktebild", color: "peach", grades: { 1: 0, 2: 1 } },
     { id: "column", icon: "🧾", title: "Schriftlich rechnen", color: "sky", grades: { 3: 0, 4: 4 } },
     { id: "units", icon: "📏", title: "Umrechnen", color: "peach", grades: { 3: 0, 4: 4 } },
     { id: "money", icon: "🪙", title: "Geld zählen", color: "yellow", grades: { 1: 0, 2: 1 } },
@@ -105,6 +108,8 @@
     { id: "spell", icon: "🔍", title: "Schreib-Detektiv", color: "lavender", grades: { 2: 0, 3: 3, 4: 6 } },
     { id: "wordtype", icon: "🏷️", title: "Wortarten", color: "sky", grades: { 2: 0, 3: 3, 4: 6 } },
     { id: "tense", icon: "⏳", title: "Zeitformen", color: "rose", grades: { 3: 0, 4: 3 } },
+    { id: "article", icon: "🏷️", title: "der, die, das", color: "mint", grades: { 1: 0, 2: 2 } },
+    { id: "plural", icon: "🍒", title: "Einzahl und Mehrzahl", color: "peach", grades: { 1: 0, 2: 1 } },
     { id: "tenfold", icon: "📦", title: "Immer zehn", color: "peach", grades: { 2: 0, 3: 2, 4: 4 } },
     { id: "placetable", icon: "🧱", title: "Stellentafel", color: "sky", grades: { 2: 0, 3: 2, 4: 5 } },
     { id: "lay", icon: "🔘", title: "Zahlen legen", color: "mint", grades: { 2: 0, 3: 2, 4: 5 } },
@@ -157,7 +162,7 @@
       title: "Wörter und Sätze",
       report: "Wortarten & Zeitformen",
       color: "sky",
-      games: ["wordtype", "tense"],
+      games: ["article", "plural", "wordtype", "tense"],
     },
     {
       id: "memory",
@@ -184,7 +189,7 @@
       title: "Zehner und Einer",
       report: "Zehner & Einer",
       color: "sky",
-      games: ["bundle", "place", "build"],
+      games: ["bundle", "place", "build", "abacus"],
     },
     {
       id: "space",
@@ -229,7 +234,7 @@
       title: "Rechnen",
       report: "Rechnen",
       color: "rose",
-      games: ["calc", "cross", "mix", "column"],
+      games: ["calc", "cross", "packets", "dots", "mix", "column"],
     },
     {
       id: "times",
@@ -887,6 +892,38 @@
       { ops: ["plus", "minus", "times", "divide"], choices: 4, label: "Alle Rechenoperationen" },
       { ops: ["plusGap", "minusGap", "timesGap", "divGap"], choices: 4, label: "Alle Rechenoperationen mit Platzhaltern" },
     ],
+    // The bead frame (Rechenrahmen): 2 rows (20) or 10 rows (100) of ten beads.
+    abacus: [
+      { asks: ["read"], max: 20, choices: 3, label: "Zahl ablesen bis 20" },
+      { asks: ["task"], max: 20, choices: 3, label: "Aufgabe ablesen bis 20: 4 + 3" },
+      { asks: ["read"], max: 100, choices: 4, label: "Zahl ablesen bis 100" },
+      { asks: ["set"], max: 100, label: "Zahl einstellen" },
+      { asks: ["task"], max: 100, choices: 4, label: "Aufgabe ablesen bis 100: 24 + 3" },
+      { asks: ["toTen"], max: 100, choices: 4, label: "zurück und vor zum Nachbarzehner: 46 − 6, 46 + 4" },
+      { asks: ["pattern"], max: 100, choices: 4, label: "Welche Zahl passt? Immer 2 zurück zum Nachbarzehner" },
+      { asks: ["read", "set", "task", "toTen", "pattern"], max: 100, choices: 4, label: "alles gemischt" },
+    ],
+    // Packets of tasks (Päckchen): the small sister 4 + 3 helps with 34 + 3.
+    packets: [
+      { asks: ["sister"], ops: ["+", "-"], max: 20, choices: 3, label: "Schwesteraufgabe bis 20: 3 + 4 → 13 + 4" },
+      { asks: ["sister"], ops: ["+"], choices: 3, label: "kleine Schwester: 4 + 3 = 7 → 34 + 3" },
+      { asks: ["sister"], ops: ["-"], choices: 3, label: "kleine Schwester minus: 7 − 5 = 2 → 37 − 5" },
+      { asks: ["plain"], ops: ["+", "-"], choices: 4, label: "ohne Schwester: 34 + 3, 37 − 5" },
+      { asks: ["continue"], ops: ["+", "-"], choices: 4, label: "Päckchen rechnen: 5 + 4, 15 + 4, 35 + 4" },
+      { asks: ["fit"], ops: ["+", "-"], choices: 4, label: "Welche Aufgabe passt ins Päckchen?" },
+      { asks: ["gap"], ops: ["+", "-"], choices: 4, label: "Päckchen mit Lücke: _ + 6 = 77" },
+      { asks: ["plain", "continue", "fit", "gap"], ops: ["+", "-"], choices: 4, label: "alles gemischt" },
+    ],
+    // Dot-to-dot pictures: the results of five tasks, joined in order.
+    dots: [
+      { ops: ["+", "-"], max: 20, choices: 7, label: "bis 20: 12 + 3, 17 − 4" },
+      { ops: ["+"], choices: 7, label: "plus bis 100: 34 + 3" },
+      { ops: ["-"], choices: 7, label: "minus bis 100: 37 − 5" },
+      { ops: ["+", "-"], choices: 8, label: "plus und minus" },
+      { ops: ["N+T", "N-T"], choices: 8, label: "mit Zehnern: 34 + 20, 57 − 30" },
+      { ops: ["cross+", "cross-"], choices: 8, label: "über den Zehner: 38 + 5, 52 − 7" },
+      { ops: ["+", "-", "N+T", "N-T", "cross+", "cross-"], choices: 8, label: "alles gemischt" },
+    ],
     // Swapped tasks and inverse tasks: find them, then use them.
     family: [
       { asks: ["findSwap"], max: 10, choices: 3, label: "Tauschaufgabe finden: 3 + 5 → 5 + 3" },
@@ -995,6 +1032,27 @@
       },
     ],
     // Word types: noun, verb, adjective, later pronoun and article, in sentences.
+    // Articles: der, die, das (also in the plural), ein or eine, and the groups
+    // person, animal, thing, plant of the workbook page.
+    article: [
+      { asks: ["article"], picture: true, choices: 3, label: "der, die oder das? mit Bild" },
+      { asks: ["indefinite"], picture: true, choices: 2, label: "ein oder eine?" },
+      { asks: ["group"], picture: true, choices: 4, label: "Person, Tier, Ding oder Pflanze?" },
+      { asks: ["article"], picture: false, choices: 3, label: "der, die oder das? ohne Bild" },
+      { asks: ["pluralArticle"], picture: true, choices: 3, label: "Begleiter in der Mehrzahl: die Hunde" },
+      { asks: ["article", "pluralArticle"], picture: false, choices: 3, label: "Einzahl und Mehrzahl gemischt, ohne Bild" },
+    ],
+    // Singular and plural: one or many, the plural (also with umlaut), the
+    // singular, the plural with its article.
+    plural: [
+      { asks: ["count"], picture: true, choices: 2, label: "eins oder viele?" },
+      { asks: ["plural"], picture: true, choices: 3, label: "Mehrzahl finden: Hund – Hunde" },
+      { asks: ["plural"], umlaut: true, picture: true, choices: 3, label: "Mehrzahl mit Umlaut: Hand – Hände" },
+      { asks: ["singular"], picture: true, choices: 3, label: "Einzahl finden: Bilder – Bild" },
+      { asks: ["withArticle"], picture: true, choices: 3, label: "mit Begleiter: der Ball – die Bälle" },
+      { asks: ["plural"], picture: false, choices: 3, label: "Mehrzahl ohne Bild" },
+      { asks: ["plural", "singular", "withArticle"], picture: false, choices: 3, label: "alles gemischt" },
+    ],
     wordtype: [
       { types: ["N", "V"], picture: true, choices: 2, label: "Nomen oder Verb? mit Bild" },
       { types: ["N", "A"], picture: true, choices: 2, label: "Nomen oder Adjektiv? mit Bild" },
@@ -2061,6 +2119,84 @@
     P: { name: "Pronomen", rule: "Pronomen wie ich, du, er, sie, es, wir, ihr stehen für Personen oder Dinge." },
     R: { name: "Artikel", rule: "Artikel wie der, die, das, ein, eine stehen vor einem Nomen." },
   };
+  // Nouns with article, plural and group (person, animal, thing, plant; null =
+  // food, which fits more than one group). Every icon is unique. Plurals equal
+  // to the singular (Mädchen) are never asked as plural tasks.
+  const NOUNS = [
+    ["🧒", "das", "Kind", "Kinder", "person"], ["👦", "der", "Junge", "Jungen", "person"],
+    ["👧", "das", "Mädchen", "Mädchen", "person"], ["🤴", "der", "König", "Könige", "person"],
+    ["👸", "die", "Prinzessin", "Prinzessinnen", "person"], ["👵", "die", "Oma", "Omas", "person"],
+    ["👴", "der", "Opa", "Opas", "person"], ["🧑‍🍳", "der", "Koch", "Köche", "person"],
+    ["🧑‍⚕️", "der", "Arzt", "Ärzte", "person"], ["👮", "der", "Polizist", "Polizisten", "person"],
+    ["🧑‍🏫", "die", "Lehrerin", "Lehrerinnen", "person"], ["🧙", "der", "Zauberer", "Zauberer", "person"],
+    ["🐶", "der", "Hund", "Hunde", "animal"], ["🐱", "die", "Katze", "Katzen", "animal"],
+    ["🐴", "das", "Pferd", "Pferde", "animal"], ["🐭", "die", "Maus", "Mäuse", "animal"],
+    ["🐟", "der", "Fisch", "Fische", "animal"], ["🐦", "der", "Vogel", "Vögel", "animal"],
+    ["🐄", "die", "Kuh", "Kühe", "animal"], ["🐑", "das", "Schaf", "Schafe", "animal"],
+    ["🐷", "das", "Schwein", "Schweine", "animal"], ["🐸", "der", "Frosch", "Frösche", "animal"],
+    ["🦆", "die", "Ente", "Enten", "animal"], ["🐰", "der", "Hase", "Hasen", "animal"],
+    ["🦁", "der", "Löwe", "Löwen", "animal"], ["🐻", "der", "Bär", "Bären", "animal"],
+    ["🐝", "die", "Biene", "Bienen", "animal"], ["🐘", "der", "Elefant", "Elefanten", "animal"],
+    ["🏠", "das", "Haus", "Häuser", "thing"], ["⚽", "der", "Ball", "Bälle", "thing"],
+    ["📖", "das", "Buch", "Bücher", "thing"], ["🚗", "das", "Auto", "Autos", "thing"],
+    ["🚆", "der", "Zug", "Züge", "thing"], ["👕", "das", "Hemd", "Hemden", "thing"],
+    ["🖼️", "das", "Bild", "Bilder", "thing"], ["🧺", "der", "Korb", "Körbe", "thing"],
+    ["🚦", "die", "Ampel", "Ampeln", "thing"], ["🎩", "der", "Hut", "Hüte", "thing"],
+    ["🛏️", "das", "Bett", "Betten", "thing"], ["🪑", "der", "Stuhl", "Stühle", "thing"],
+    ["☕", "die", "Tasse", "Tassen", "thing"], ["🔑", "der", "Schlüssel", "Schlüssel", "thing"],
+    ["⛵", "das", "Boot", "Boote", "thing"], ["🧤", "der", "Handschuh", "Handschuhe", "thing"],
+    ["🥚", "das", "Ei", "Eier", "thing"], ["🧦", "die", "Socke", "Socken", "thing"],
+    ["✏️", "der", "Stift", "Stifte", "thing"], ["🪥", "die", "Zahnbürste", "Zahnbürsten", "thing"],
+    ["🌳", "der", "Baum", "Bäume", "plant"], ["🌼", "die", "Blume", "Blumen", "plant"],
+    ["🌹", "die", "Rose", "Rosen", "plant"], ["🌷", "die", "Tulpe", "Tulpen", "plant"],
+    ["🌲", "die", "Tanne", "Tannen", "plant"], ["🍃", "das", "Blatt", "Blätter", "plant"],
+    ["🌻", "die", "Sonnenblume", "Sonnenblumen", "plant"],
+    ["🍎", "der", "Apfel", "Äpfel", null], ["🍌", "die", "Banane", "Bananen", null],
+    ["🍓", "die", "Erdbeere", "Erdbeeren", null], ["🥕", "die", "Möhre", "Möhren", null],
+    ["🍰", "der", "Kuchen", "Kuchen", null],
+  ].map(([icon, article, word, plural, group]) => ({ icon, article, word, plural, group }));
+  const NOUN_GROUPS = {
+    person: { label: "🧑 Person", say: "Person", one: "eine Person", rule: "Personen sind Menschen." },
+    animal: { label: "🐾 Tier", say: "Tier", one: "ein Tier", rule: "Tiere leben und bewegen sich selbst." },
+    thing: { label: "🧸 Ding", say: "Ding", one: "ein Ding", rule: "Dinge leben nicht." },
+    plant: { label: "🌱 Pflanze", say: "Pflanze", one: "eine Pflanze", rule: "Pflanzen wachsen aus der Erde." },
+  };
+  const indefinite = (article) => (article === "die" ? "eine" : "ein");
+  const UMLAUT = { a: "ä", o: "ö", u: "ü", au: "äu", A: "Ä", O: "Ö", U: "Ü", Au: "Äu" };
+  // The last a, o, u or au of the stem as umlaut: Hand → Händ, Haus → Häus.
+  function withUmlaut(word) {
+    const match = /(Au|au|[aouAOU])(?!.*[aouAOUäöü])/.exec(word);
+    return match ? word.slice(0, match.index) + UMLAUT[match[1]] + word.slice(match.index + match[1].length) : word;
+  }
+  // The plural gets an umlaut the singular does not have (Hand – Hände).
+  const newUmlaut = (noun) => /[äöüÄÖÜ]/.test(noun.plural) && !/[äöüÄÖÜ]/.test(noun.word);
+  const withoutUmlaut = (word) => word.replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/Ä/g, "A").replace(/Ö/g, "O").replace(/Ü/g, "U");
+  /*
+   * Plurals as children make them up: the umlaut forgotten (Hande), an umlaut
+   * too many (Hünde), the wrong ending (Hunds, Hunden, Hunder). The real
+   * plural is never among them.
+   */
+  function pluralSlips(noun) {
+    const s = noun.word;
+    const soft = /(e|el|er|en)$/.test(s);
+    // No change at all (viele Ente) is a typical slip for words ending in e, el, er, en.
+    const endings = s.endsWith("e") ? ["n", "s", ""] : soft ? ["n", "s", ""] : ["e", "en", "er", "s"];
+    const first = newUmlaut(noun) ? [withoutUmlaut(noun.plural)] : [];
+    const rest = [
+      ...endings.map((x) => s + x),
+      ...(s.endsWith("e") ? [withUmlaut(s) + "n"] : soft ? [withUmlaut(s)] : [withUmlaut(s) + "e", withUmlaut(s) + "er"]),
+    ];
+    return { first, rest: rest.filter((x) => x !== noun.plural && (soft || x !== s) && !first.includes(x)) };
+  }
+  // Singulars made up from a plural: an ending kept (Bilde), the plural itself.
+  function singularSlips(noun) {
+    const s = noun.word;
+    const p = noun.plural;
+    return [p.slice(0, -1), newUmlaut(noun) ? withoutUmlaut(p) : null, p, withUmlaut(s), s + "e", s + "s", s + "en"].filter(
+      (x, i, all) => x && x !== s && x.length > 1 && all.indexOf(x) === i,
+    );
+  }
+
   const WORDTYPE_WORDS = [
     ["🐶", "Hund", "N", "der Hund"], ["🐱", "Katze", "N", "die Katze"], ["🌳", "Baum", "N", "der Baum"],
     ["🏠", "Haus", "N", "das Haus"], ["⚽", "Ball", "N", "der Ball"], ["🌼", "Blume", "N", "die Blume"],
@@ -3162,6 +3298,148 @@
     });
     return { text, words };
   }
+  // Nouns whose plural can be asked: a plural of its own, no plural in -s
+  // after a vowel (Omas, Autos), and no plural with two right forms.
+  const pluralNouns = () => NOUNS.filter((x) => x.plural !== x.word && !/[aiouy]$/.test(x.word));
+  /*
+   * der, die, das: the article of a noun (with or without its picture), ein or
+   * eine, the group (person, animal, thing, plant) as on the workbook page, and
+   * the article of a plural (always die).
+   */
+  function generateArticle(config, previous, random) {
+    const ask = pick(config.asks, random);
+    const pool = NOUNS.filter(
+      (x) => x.word !== previous?.word && (ask !== "group" || x.group) && (ask !== "pluralArticle" || x.plural !== x.word),
+    );
+    const noun = pick(pool, random);
+    const base = { ask, word: noun.word, icon: noun.icon, picture: Boolean(config.picture), article: noun.article };
+    if (ask === "group") {
+      const groups = Object.keys(NOUN_GROUPS);
+      return {
+        ...base,
+        answer: noun.group,
+        choices: shuffle(groups, random),
+        labels: Object.fromEntries(groups.map((x) => [x, NOUN_GROUPS[x].label])),
+        say: Object.fromEntries(groups.map((x) => [x, NOUN_GROUPS[x].say])),
+        key: `group|${noun.word}`,
+        shown: `${noun.article} ${noun.word}`,
+        speech: `${noun.article} ${noun.word}`,
+        explain: {
+          text: `${noun.article} ${noun.word}: ${NOUN_GROUPS[noun.group].say}. ${NOUN_GROUPS[noun.group].rule}`,
+          speech: `${capitalize(noun.article)} ${noun.word} ist ${NOUN_GROUPS[noun.group].one}. ${NOUN_GROUPS[noun.group].rule}`,
+        },
+        cue: `Wort: „${noun.article} ${noun.word}“`,
+      };
+    }
+    if (ask === "indefinite") {
+      const answer = indefinite(noun.article);
+      return {
+        ...base,
+        answer,
+        choices: shuffle(["ein", "eine"], random),
+        key: `indefinite|${noun.word}`,
+        shown: noun.word,
+        speech: noun.word,
+        explain: {
+          text: `${answer} ${noun.word} – ${noun.article} ${noun.word}.`,
+          speech: `${capitalize(answer)} ${noun.word}. ${capitalize(noun.article)} ${noun.word}.`,
+        },
+        cue: `Wort: „${noun.word}“`,
+      };
+    }
+    const plural = ask === "pluralArticle" && random() < 0.5;
+    const shown = plural ? noun.plural : noun.word;
+    const answer = plural ? "die" : noun.article;
+    return {
+      ...base,
+      plural,
+      answer,
+      choices: shuffle(["der", "die", "das"], random),
+      key: `${ask}|${shown}`,
+      shown,
+      speech: shown,
+      explain: plural
+        ? {
+            text: `die ${noun.plural} – in der Mehrzahl heißt es immer die. In der Einzahl: ${noun.article} ${noun.word}.`,
+            speech: `Die ${noun.plural}. In der Mehrzahl heißt es immer die. In der Einzahl: ${noun.article} ${noun.word}.`,
+          }
+        : { text: `${noun.article} ${noun.word}`, speech: `${capitalize(noun.article)} ${noun.word}.` },
+      cue: `Wort: „${shown}“`,
+    };
+  }
+  /*
+   * Einzahl und Mehrzahl: one or many (picture), the plural of a noun (also
+   * with umlaut), the singular of a plural, and the plural with its article.
+   * Wrong cards are plurals as children make them up (Hande, Hunds).
+   */
+  function generatePlural(config, previous, random) {
+    const ask = pick(config.asks, random);
+    let pool = pluralNouns().filter((x) => x.word !== previous?.word);
+    if (config.umlaut) pool = pool.filter(newUmlaut);
+    const noun = pick(pool, random);
+    const one = indefinite(noun.article);
+    const base = { ask, word: noun.word, plural: noun.plural, icon: noun.icon, picture: Boolean(config.picture), article: noun.article };
+    const explain = {
+      text: `${one} ${noun.word} – viele ${noun.plural}`,
+      speech: `${capitalize(one)} ${noun.word}. Viele ${noun.plural}.`,
+    };
+    // The first wrong cards are the most typical slips (Hande for Hände).
+    const offer = (answer, wrong) =>
+      shuffle([answer, ...[...new Set(wrong)].filter((x) => x !== answer).slice(0, config.choices - 1)], random);
+    const slips = () => {
+      const { first, rest } = pluralSlips(noun);
+      return [...first, ...shuffle([...new Set(rest)], random)];
+    };
+    if (ask === "count") {
+      const many = random() < 0.5;
+      return {
+        ...base,
+        many,
+        answer: many ? noun.plural : noun.word,
+        choices: shuffle([noun.word, noun.plural], random),
+        key: `count|${noun.word}|${many}`,
+        explain: many ? { text: `viele ${noun.plural}`, speech: `Viele ${noun.plural}.` } : { text: `${one} ${noun.word}`, speech: `${capitalize(one)} ${noun.word}.` },
+        cue: many ? "Bild: viele" : "Bild: eins",
+      };
+    }
+    if (ask === "singular")
+      return {
+        ...base,
+        answer: noun.word,
+        choices: offer(noun.word, singularSlips(noun)),
+        key: `singular|${noun.word}`,
+        speech: `Viele ${noun.plural}. ${capitalize(one)} …?`,
+        explain,
+        cue: `Vorlesen: viele ${noun.plural} – ${one} …?`,
+      };
+    if (ask === "withArticle") {
+      const wrongArticle = noun.article === "die" ? pick(["der", "das"], random) : noun.article;
+      const [slip] = slips();
+      const answer = `die ${noun.plural}`;
+      return {
+        ...base,
+        answer,
+        choices: shuffle([answer, `${wrongArticle} ${noun.plural}`, `die ${slip}`], random).slice(0, config.choices),
+        key: `withArticle|${noun.word}`,
+        speech: `${capitalize(noun.article)} ${noun.word}. Und viele?`,
+        explain: {
+          text: `${noun.article} ${noun.word} – die ${noun.plural}. In der Mehrzahl heißt es immer die.`,
+          speech: `${capitalize(noun.article)} ${noun.word}. Die ${noun.plural}. In der Mehrzahl heißt es immer die.`,
+        },
+        cue: `Vorlesen: ${noun.article} ${noun.word} – Mehrzahl?`,
+      };
+    }
+    return {
+      ...base,
+      answer: noun.plural,
+      choices: offer(noun.plural, slips()),
+      key: `plural|${noun.word}`,
+      speech: `${capitalize(one)} ${noun.word}. Viele …?`,
+      explain,
+      cue: `Vorlesen: ${one} ${noun.word} – viele …?`,
+    };
+  }
+
   function generateWordtype(config, previous, random) {
     const names = (type) => WORD_TYPES[type].name;
     let item;
@@ -3991,6 +4269,454 @@
     };
   }
 
+  // 47 → 74; null when the swap gives no other two-digit number (40, 44).
+  const swapDigits = (n) =>
+    n >= 10 && n < 100 && n % 10 && n % 10 !== Math.floor(n / 10) ? (n % 10) * 10 + Math.floor(n / 10) : null;
+  // Expression cards ("24 + 3"): the answer, the first wrong ones, spoken twins.
+  function offerTerms(answer, wrong, count, random) {
+    const others = [...new Set(wrong)].filter((x) => x && x !== answer).slice(0, count - 1);
+    const choices = shuffle([answer, ...others], random);
+    return { answer, choices, say: Object.fromEntries(choices.map((x) => [x, mathWords(x)])) };
+  }
+  const rowsWord = (n) => (n === 1 ? "eine volle Reihe" : `${n} volle Reihen`);
+  const beadsWord = (n) => (n === 1 ? "eine Kugel" : `${n} Kugeln`);
+  // "46 sind 4 volle Reihen und 6 Kugeln." – on the bead frame a ten is a row.
+  function abacusExplain(n) {
+    const { tens, ones } = placeOf(n);
+    const parts = [tens && rowsWord(tens), ones && beadsWord(ones)].filter(Boolean).join(" und ");
+    return {
+      text: tens && ones ? `${n} = ${tens} Zehner und ${ones} Einer: ${parts}.` : `${n}: ${parts}.`,
+      speech: `${capitalize(numberWord(n))} sind ${parts.replace(/\d+/g, (x) => numberWord(Number(x)))}.`,
+    };
+  }
+  /*
+   * The bead frame (Rechenrahmen): ten beads per row, 2 rows up to 20 and 10
+   * rows up to 100. "beads" are pushed to the left, "add" more come after them
+   * (24 + 3). Reading, setting (like "build": tens = rows, ones = beads),
+   * reading a task, back and on to the next full ten, and the pattern "always
+   * 2 back to the next full ten" (32, 22, 62).
+   */
+  function generateAbacus(config, random) {
+    const ask = pick(config.asks, random);
+    const max = config.max;
+    const rows = max / 10;
+    const d = (min, top) => between(min, top, random);
+    if (ask === "read") {
+      const n = max === 20 ? d(3, 20) : d(11, 99);
+      // Slips: one bead off, a row off, five off (one colour block), swapped digits.
+      const forced = (max === 20 ? [n < 20 ? n + 1 : n - 1] : [swapDigits(n), n + 10]).filter((x) => x <= max);
+      return {
+        ask,
+        rows,
+        beads: n,
+        number: n,
+        answer: String(n),
+        key: `read|${n}`,
+        choices: numberOptions(n, forced, [n - 1, n + 1, n - 10, n + 10, n - 5, n + 5], config.choices, random, [], max),
+        explain: abacusExplain(n),
+        cue: "Vorlesen: Wie viele Kugeln sind nach links geschoben?",
+      };
+    }
+    if (ask === "set") {
+      const n = d(11, 99);
+      return {
+        ask,
+        rows,
+        number: n,
+        answer: String(n),
+        key: `set|${n}`,
+        start: { tens: 0, ones: 0 },
+        target: placeOf(n),
+        speech: numberWord(n),
+        explain: abacusExplain(n),
+        cue: `Vorlesen: ${n}`,
+      };
+    }
+    if (ask === "task") {
+      // The second number stays in the same row: no crossing of the ten.
+      let a;
+      do a = max === 20 ? d(1, 19) : d(11, 89);
+      while (a % 10 === 0);
+      const b = d(1, Math.min(9, 10 - (a % 10)));
+      const term = (x, y) => (x >= 1 && y >= 1 && x + y <= max ? `${x} + ${y}` : null);
+      // Slips: one bead of either part miscounted, a row too many or too few,
+      // the first number with swapped digits.
+      const wrong =
+        max === 20
+          ? [
+              ...shuffle([term(a, b + 1), term(a + 1, b), term(a, b - 1), term(a - 1, b)], random),
+              ...shuffle([term(a - 10, b), term(a + 10, b), term(a - 2, b), term(a, b + 2)], random),
+            ]
+          : [
+              ...shuffle([term(a + 10, b), term(a - 10, b), term(swapDigits(a), b)], random).slice(0, 2),
+              ...shuffle([term(a, b + 1), term(a + 1, b), term(a, b - 1), term(a - 1, b)], random),
+            ];
+      return {
+        ask,
+        rows,
+        beads: a,
+        add: b,
+        a,
+        b,
+        key: `task|${a}+${b}`,
+        ...offerTerms(`${a} + ${b}`, wrong, config.choices, random),
+        explain: said(`${a} + ${b} = ${a + b}.`),
+        cue: "Vorlesen: Welche Plusaufgabe zeigt der Rechenrahmen?",
+      };
+    }
+    if (ask === "toTen") {
+      let n;
+      do n = d(11, 99);
+      while (n % 10 === 0);
+      const ones = n % 10;
+      const up = random() < 0.5;
+      const target = up ? n - ones + 10 : n - ones;
+      const answer = up ? 10 - ones : ones;
+      const sign = up ? "+" : "−";
+      return {
+        ask,
+        rows,
+        beads: n,
+        up,
+        parts: [n, sign, null, "=", target],
+        number: answer,
+        answer: String(answer),
+        key: `toTen|${n}|${up}`,
+        // Slip: the way in the other direction (4 instead of 6).
+        choices: numberOptions(answer, [up ? ones : 10 - ones], [answer + 1, answer - 1, 10, answer + 2], config.choices, random, [], 10),
+        speech: mathWords(`${n} ${sign} ? = ${target}`),
+        explain: said(`${n} ${sign} ${answer} = ${target}.`),
+        cue: `Vorlesen: ${n} ${sign} ? = ${target}`,
+      };
+    }
+    // pattern: "always 2 back to the next full ten" – all numbers ending in 2.
+    const k = d(1, 4);
+    const back = random() < 0.5;
+    const ones = back ? k : 10 - k;
+    // The tens digit of the answer differs from its ones, so its swap never fits.
+    const tens = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9].filter((x) => x !== ones), random).slice(0, 3);
+    const [first, second, n] = tens.map((t) => t * 10 + ones);
+    const way = back ? "zurück" : "vor";
+    const rule = `Immer ${k} ${way} zum Nachbarzehner`;
+    return {
+      ask,
+      rows,
+      k,
+      back,
+      examples: [first, second],
+      rule,
+      beads: first,
+      number: n,
+      answer: String(n),
+      key: `pattern|${n}`,
+      // Slips: the other direction (38 for 32), swapped digits, one off.
+      choices: numberOptions(
+        n,
+        [n - ones + (10 - ones), swapDigits(n)],
+        [n + 1, n - 1],
+        config.choices,
+        random,
+        [first, second],
+        99,
+      ),
+      speech: `${rule.replace(/\d+/, (x) => numberWord(Number(x)))}: ${numberWord(first)}, ${numberWord(second)}.`,
+      explain: back ? said(`${n} − ${k} = ${n - k}.`) : said(`${n} + ${k} = ${n + k}.`),
+      cue: `Vorlesen: ${rule}: ${first}, ${second} – welche Zahl passt?`,
+    };
+  }
+
+  // A small sister without crossing the ten: 4 + 3 = 7, 7 − 5 = 2.
+  function sisterPair(minus, random) {
+    const s = minus ? between(2, 9, random) : between(1, 8, random);
+    const b = minus ? between(1, s - 1, random) : between(1, 9 - s, random);
+    return { s, b, r: minus ? s - b : s + b, sign: minus ? "−" : "+" };
+  }
+  /*
+   * Päckchen: tasks that share their ones (5 + 4, 15 + 4, 35 + 4). The small
+   * sister 4 + 3 = 7 helps with 34 + 3; whole packets are continued, a fitting
+   * task is found, or the first number of a task is missing.
+   */
+  function generatePackets(config, random) {
+    const ask = pick(config.asks, random);
+    const minus = pick(config.ops, random) === "-";
+    const { s, b, r, sign } = sisterPair(minus, random);
+    const other = minus ? "+" : "−";
+    const row = (tens, gapAt = null) => {
+      const parts = [tens + s, sign, b, "=", tens + r];
+      if (gapAt != null) parts[gapAt] = null;
+      return parts;
+    };
+    const text = (parts) => parts.map((x) => (x === null ? "?" : x)).join(" ");
+    const swap = (n) => swapDigits(n);
+    if (ask === "sister" || ask === "plain") {
+      const T = config.max === 20 ? 10 : 10 * between(2, 9, random);
+      const a = T + s;
+      const result = T + r;
+      const known = `${s} ${sign} ${b} = ${r}`;
+      const sister = ask === "sister";
+      return {
+        ask,
+        a,
+        b,
+        minus,
+        known: sister ? said(known) : null,
+        parts: [a, sign, b, "=", null],
+        number: result,
+        answer: String(result),
+        key: `${ask}|${a}${sign}${b}`,
+        // Slips: a ten too many or too few, swapped digits, the other sign;
+        // without the sister also the tens forgotten (34 + 3 = 7).
+        choices: numberOptions(
+          result,
+          (sister ? [result + 10, swap(result)] : [r, swap(result)]).filter((x) => x <= (config.max || 100)),
+          [result - 10, result + 10, result + 1, result - 1, minus ? a + b : a - b],
+          config.choices,
+          random,
+          [],
+          config.max || 100,
+        ),
+        speech: sister
+          ? `${mathSpeech(known)}. Und ${mathWords(`${a} ${sign} ${b}`)}?`
+          : mathWords(`${a} ${sign} ${b}`),
+        tip: sister
+          ? said("Die Einer rechnest du wie bei der kleinen Schwester. Die Zehner bleiben gleich.")
+          : said("Rechne erst mit den Einern. Die Zehner bleiben gleich."),
+        help: said(sister ? `${a} = ${T} + ${s}. Rechne ${s} ${sign} ${b}.` : `Die kleine Schwester: ${s} ${sign} ${b} = ${r}.`),
+        help2: said(`${s} ${sign} ${b} = ${r}. ${T === 10 ? "Dazu kommt ein Zehner." : `Dazu kommen ${T / 10} Zehner.`}`),
+        explain: said(`${known}, also ${a} ${sign} ${b} = ${result}.`),
+        cue: `Vorlesen: ${sister ? `${known}. ` : ""}${a} ${sign} ${b} = ?`,
+      };
+    }
+    // Packets start with the small sister; the tens grow from task to task.
+    const [t2, t3, t4] = [...shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], random).slice(0, 3)].sort((x, y) => x - y).map((t) => 10 * t);
+    const shown = [row(0), row(t2), row(t3)];
+    const spoken = (rows) => rows.map((parts) => `${mathSpeech(text(parts))}${parts.includes(null) ? "?" : "."}`).join(" ");
+    const base = {
+      ask,
+      minus,
+      s,
+      b,
+      tip: said("Schau genau: Was bleibt in jeder Aufgabe gleich? Was ändert sich?"),
+      help: said(`In jeder Aufgabe rechnest du hinten ${s} ${sign} ${b} = ${r}. Nur die Zehner ändern sich.`),
+    };
+    if (ask === "continue") {
+      const result = t3 + r;
+      const rows = [row(0), row(t2), row(t3, 4)];
+      return {
+        ...base,
+        rows,
+        number: result,
+        answer: String(result),
+        key: `continue|${text(rows[2])}`,
+        // Slips: the packet continued by one ten (19 → 29), a ten off, the other sign.
+        choices: numberOptions(
+          result,
+          [t2 + r + 10, result + 10].filter((x) => x <= 100),
+          [result - 10, result + 1, result - 1, minus ? t3 + s + b : t3 + s - b],
+          config.choices,
+          random,
+          [],
+          100,
+        ),
+        speech: spoken(rows),
+        help2: said(`${s} ${sign} ${b} = ${r}. Dazu kommen ${t3 / 10} Zehner.`),
+        explain: said(`${t3 + s} ${sign} ${b} = ${result}. Hinten immer ${s} ${sign} ${b} = ${r}.`),
+        cue: `Vorlesen: ${rows.map(text).join(", ")}`,
+      };
+    }
+    if (ask === "fit") {
+      const a = t4 + s;
+      const term = (x, op, y) => (x >= 1 && y >= 1 && x <= 99 ? `${x} ${op} ${y}` : null);
+      const near = (x) => (x % 10 < 9 ? x + 1 : x - 1);
+      // Wrong: other ones in the first number, another second number, the other sign.
+      const wrong = shuffle([term(near(a), sign, b), term(a, sign, b < 9 ? b + 1 : b - 1), term(a, other, b)], random);
+      const offer = offerTerms(`${a} ${sign} ${b}`, wrong, config.choices, random);
+      return {
+        ...base,
+        rows: shown,
+        ...offer,
+        key: `fit|${offer.answer}`,
+        speech: spoken(shown),
+        help2: said(`Die passende Aufgabe hat vorne ${s} Einer und rechnet ${sign} ${b}.`),
+        explain: said(`${a} ${sign} ${b} = ${t4 + r}. Hinten wieder ${s} ${sign} ${b} = ${r}.`),
+        cue: `Vorlesen: ${shown.map(text).join(", ")} – welche Aufgabe passt dazu?`,
+      };
+    }
+    // gap: ? + 6 = 77 → 71.
+    const a = t4 + s;
+    const result = t4 + r;
+    const rows = [...shown, row(t4, 0)];
+    return {
+      ...base,
+      rows,
+      number: a,
+      answer: String(a),
+      key: `gap|${text(rows[3])}`,
+      // Slips: calculated the wrong way (77 + 6), swapped digits, a ten off.
+      choices: numberOptions(
+        a,
+        [minus ? result - b : result + b, swap(a)].filter((x) => x <= 100),
+        [a + 10, a - 10, a + 1, a - 1, result],
+        config.choices,
+        random,
+        [],
+        100,
+      ),
+      speech: spoken(rows),
+      help2: said(`Die Zahl hat ${s} Einer, wie die anderen im Päckchen.`),
+      explain: said(`${a} ${sign} ${b} = ${result}.`),
+      cue: `Vorlesen: ${rows.map(text).join(", ")}`,
+    };
+  }
+
+  /*
+   * One task of the dot pictures: plus or minus without crossing (34 + 3),
+   * with tens (34 + 20) or across the ten (38 + 5); slips are typical wrong
+   * results, used as extra dots.
+   */
+  function dotTask(op, max, random) {
+    const d = (min, top) => between(min, top, random);
+    const nonRound = (min, top) => {
+      let x;
+      do x = d(min, top);
+      while (x % 10 === 0);
+      return x;
+    };
+    let a;
+    let b;
+    let slips;
+    const minus = op.includes("-");
+    if (op === "+") {
+      do a = max === 20 ? d(11, 18) : d(11, 98);
+      while (a % 10 === 0 || a % 10 === 9);
+      b = d(1, 9 - (a % 10));
+    } else if (op === "-") {
+      do a = max === 20 ? d(12, 19) : d(12, 99);
+      while (a % 10 < 2);
+      b = d(1, (a % 10) - 1);
+    } else if (op === "N+T") {
+      a = nonRound(11, 89);
+      b = 10 * d(1, Math.floor((99 - a) / 10));
+    } else if (op === "N-T") {
+      a = nonRound(21, 99);
+      b = 10 * d(1, Math.floor(a / 10) - 1);
+    } else if (op === "cross+") {
+      do [a, b] = [nonRound(11, 89), d(2, 9)];
+      while ((a % 10) + b <= 10);
+    } else {
+      do [a, b] = [nonRound(21, 99), d(2, 9)];
+      while (a % 10 >= b);
+    }
+    const result = minus ? a - b : a + b;
+    const sign = minus ? "−" : "+";
+    const tens = a - (a % 10);
+    let tip;
+    let help;
+    if (op === "+" || op === "-") {
+      // Slips: a ten off, swapped digits, one off.
+      slips = [result + 10, result - 10, swapDigits(result), result + 1, result - 1];
+      tip = said("Rechne erst mit den Einern. Die Zehner bleiben gleich.");
+      help = said(`Die kleine Schwester: ${a % 10} ${sign} ${b} = ${minus ? (a % 10) - b : (a % 10) + b}.`);
+    } else if (op === "N+T" || op === "N-T") {
+      // Slips: the tens added to the ones (34 + 20 = 36), a ten off.
+      slips = [minus ? a - b / 10 : a + b / 10, result + 10, result - 10, swapDigits(result)];
+      tip = said("Nur die Zehner ändern sich. Die Einer bleiben gleich.");
+      help = said(`${tens} ${sign} ${b} = ${minus ? tens - b : tens + b}. ${a % 10 === 1 ? "Der Einer bleibt." : `Die ${a % 10} Einer bleiben.`}`);
+    } else {
+      // Slips: the ten forgotten when crossing it, one off.
+      slips = [minus ? result + 10 : result - 10, result + 1, result - 1, swapDigits(result)];
+      const first = minus ? a % 10 : 10 - (a % 10);
+      const middle = minus ? tens : tens + 10;
+      tip = said(minus ? "Rechne erst zurück bis zum vollen Zehner, dann weiter." : "Rechne erst bis zum vollen Zehner, dann weiter.");
+      help = said(`Erst ${a} ${sign} ${first} = ${middle}. Dann noch ${b - first} ${minus ? "weg" : "dazu"}.`);
+    }
+    const term = `${a} ${sign} ${b}`;
+    return { op, a, b, minus, result, text: term, speech: mathWords(term), tip, help, slips };
+  }
+  // Shapes on a 100 × 100 board: "path" is the drawing order (the star is
+  // drawn as a pentagram), "spare" the places for extra dots off the lines.
+  const DOT_SHAPES = [
+    {
+      id: "star",
+      icon: "⭐",
+      name: "ein Stern",
+      path: [[50, 12], [74.7, 88], [10.1, 41], [89.9, 41], [25.3, 88]],
+      spare: [[12, 12], [88, 12], [50, 92]],
+    },
+    {
+      id: "house",
+      icon: "🏠",
+      name: "ein Haus",
+      path: [[18, 90], [18, 46], [50, 12], [82, 46], [82, 90]],
+      spare: [[50, 64], [12, 14], [88, 14]],
+    },
+    {
+      id: "rocket",
+      icon: "🚀",
+      name: "eine Rakete",
+      path: [[50, 8], [76, 40], [76, 90], [24, 90], [24, 40]],
+      spare: [[50, 62], [12, 12], [88, 12]],
+    },
+    {
+      id: "diamond",
+      icon: "💎",
+      name: "ein Diamant",
+      path: [[28, 14], [72, 14], [92, 40], [50, 90], [8, 40]],
+      spare: [[50, 44], [14, 84], [86, 84]],
+    },
+    {
+      id: "letter",
+      icon: "✉️",
+      name: "ein Brief",
+      path: [[10, 24], [50, 58], [90, 24], [90, 86], [10, 86]],
+      spare: [[50, 12], [32, 70], [68, 70]],
+    },
+  ];
+  const DOT_TASKS = 5;
+  /*
+   * Dot pictures (Punktebild): five tasks, their results are dots on a board.
+   * The child taps the results in the order of the tasks; each tap draws a
+   * line, the last one closes the shape. Extra dots carry typical wrong
+   * results. "order" lists the results; "speech" is the first task, app.js
+   * speaks the task that is currently asked (game.speech).
+   */
+  function generateDots(config, previous, random) {
+    const max = config.max || 100;
+    const shape = pick(DOT_SHAPES.filter((x) => x.id !== previous?.shape), random);
+    let tasks;
+    do tasks = Array.from({ length: DOT_TASKS }, () => dotTask(pick(config.ops, random), max, random));
+    while (new Set(tasks.map((t) => t.result)).size < DOT_TASKS);
+    const results = tasks.map((t) => t.result);
+    const free = (x) => Number.isInteger(x) && x >= 1 && x <= max && !results.includes(x);
+    const extra = [];
+    for (const x of shuffle(tasks.flatMap((t) => t.slips), random))
+      if (free(x) && !extra.includes(x)) extra.push(x);
+    for (let k = 2; extra.length < config.choices - DOT_TASKS && k < 200; k++)
+      for (const x of [results[0] + k, results[0] - k]) if (free(x) && !extra.includes(x)) extra.push(x);
+    const spare = extra.slice(0, config.choices - DOT_TASKS);
+    const dots = [
+      ...results.map((value, i) => ({ value: String(value), x: shape.path[i][0], y: shape.path[i][1] })),
+      ...spare.map((value, i) => ({ value: String(value), x: shape.spare[i][0], y: shape.spare[i][1] })),
+    ];
+    const order = results.map(String);
+    return {
+      shape: shape.id,
+      icon: shape.icon,
+      name: shape.name,
+      path: shape.path,
+      tasks: tasks.map(({ slips, ...task }) => task),
+      dots,
+      order,
+      answers: order,
+      answer: order.join(" "),
+      key: shape.id,
+      choices: dots.map((dot) => dot.value),
+      speech: tasks[0].speech,
+      explain: { text: `Fertig: ${shape.name}! ${shape.icon}`, speech: `Fertig! Das ist ${shape.name}.` },
+      cue: `Vorlesen: ${tasks.map((t) => `${t.text} = ?`).join(", ")}`,
+    };
+  }
+
   function digitChoices(answer, other, count, random) {
     // The other digit of the number is the typical mix-up; near digits fill up.
     const pool = [...Array(10).keys()]
@@ -4033,8 +4759,13 @@
     if (mode === "double") return generateDouble(config, random);
     if (mode === "family") return generateFamily(config, random);
     if (mode === "mix") return generateMix(config, random);
+    if (mode === "abacus") return generateAbacus(config, random);
+    if (mode === "packets") return generatePackets(config, random);
+    if (mode === "dots") return generateDots(config, previous, random);
     if (mode === "spell") return generateSpell(config, previous, random);
     if (mode === "wordtype") return generateWordtype(config, previous, random);
+    if (mode === "article") return generateArticle(config, previous, random);
+    if (mode === "plural") return generatePlural(config, previous, random);
     if (mode === "tense") return generateTense(config, previous, random);
     if (mode === "type") {
       const clear = (letters) =>
@@ -5667,6 +6398,13 @@
         lowercase: false,
       },
       stats: defaultStats(),
+      // Garden discoveries (step count, day of the last step), the album,
+      // the visitor already collected (window + 1), cooked recipes, games.
+      discover: { stage: 0, day: "" },
+      album: {},
+      visit: 0,
+      recipes: [],
+      play: { found: 0, best: 0, balls: 0 },
     };
   }
   const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
@@ -5710,12 +6448,27 @@
         if (isTime(raw.pet[key]))
           state.pet[key] = key === "updatedAt" ? raw.pet[key] : Math.min(100, raw.pet[key]);
     if (raw.food && typeof raw.food === "object")
-      for (const crop of CROPS)
+      for (const crop of FOODS)
         if (isCount(raw.food[crop.id]) && raw.food[crop.id] > 0)
           state.food[crop.id] = Math.min(raw.food[crop.id], 999);
     if (Array.isArray(raw.plots))
       state.plots = state.plots.map((_, i) => sanitizePlot(raw.plots[i]));
     if (isCount(raw.wishDone)) state.wishDone = raw.wishDone;
+    if (raw.discover && typeof raw.discover === "object") {
+      if (isCount(raw.discover.stage)) state.discover.stage = Math.min(raw.discover.stage, DISCOVERIES.length);
+      if (typeof raw.discover.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.discover.day))
+        state.discover.day = raw.discover.day;
+    }
+    if (raw.album && typeof raw.album === "object")
+      for (const visitor of VISITORS)
+        if (isCount(raw.album[visitor.id]) && raw.album[visitor.id] > 0)
+          state.album[visitor.id] = Math.min(raw.album[visitor.id], 999);
+    if (isCount(raw.visit)) state.visit = raw.visit;
+    if (Array.isArray(raw.recipes))
+      state.recipes = RECIPES.filter((x) => raw.recipes.includes(x.id)).map((x) => x.id);
+    if (raw.play && typeof raw.play === "object")
+      for (const key of ["found", "best", "balls"])
+        if (isCount(raw.play[key])) state.play[key] = Math.min(raw.play[key], 99999);
     if (raw.wardrobe && typeof raw.wardrobe === "object") {
       const owned = WARDROBE.filter(
         (item) => Array.isArray(raw.wardrobe.owned) && raw.wardrobe.owned.includes(item.id),
@@ -6209,7 +6962,7 @@
   }
   // "eaten", "wish" (it was the wished food: extra joy), "full" or "none".
   function feedPet(state, cropId, now) {
-    const crop = CROPS.find((item) => item.id === cropId);
+    const crop = FOODS.find((item) => item.id === cropId);
     if (!crop || !(state.food[cropId] > 0)) return "none";
     const pet = petAt(state.pet, now);
     if (pet.full >= 95) {
@@ -6235,6 +6988,8 @@
       ...pet,
       joy: pet.joy >= PET_PLAY_LIMIT ? pet.joy : Math.min(PET_PLAY_LIMIT, pet.joy + 6),
     };
+    // Every ball game counts: Momo learns tricks from them.
+    state.play.balls = Math.min(99999, state.play.balls + 1);
     return "played";
   }
   // Buying from the treasure chest: "bought", "owned" or "stars" (too few).
@@ -6330,6 +7085,215 @@
     return crop;
   }
 
+  /*
+   * Garden discoveries: new things in the garden, one step at a time. A step
+   * opens at most once per calendar day, and only when the child has earned
+   * DISCOVER_DAILY stars that day (first-try tasks) and enough stars in total.
+   * Nothing is lost by a pause; there are no streaks.
+   */
+  const DISCOVER_DAILY = 6;
+  const DISCOVERIES = [
+    { id: "album", at: 10, icon: "📒", name: "Momos Sammelalbum", note: "Tiere besuchen den Garten. Tippe sie an!" },
+    { id: "weather", at: 25, icon: "🌦️", name: "Wetter und Jahreszeiten", note: "Regen gießt die Beete. Schnecken und Frösche mögen Regen." },
+    { id: "hide", at: 40, icon: "🌳", name: "Verstecken spielen", note: "Momo versteckt sich im Garten." },
+    { id: "kitchen", at: 60, icon: "🍳", name: "Momos Küche", note: "Koche etwas Leckeres aus deiner Ernte." },
+    { id: "visitors2", at: 80, icon: "🐦", name: "Neue Besucher", note: "Vögel und Bienen kommen vorbei." },
+    { id: "shake", at: 100, icon: "🥤", name: "Ein neues Rezept", note: "Etwas mit Erdbeeren …" },
+    { id: "catch", at: 125, icon: "🥕", name: "Möhren pflücken", note: "Schnell! Die Möhren schauen aus der Erde." },
+    { id: "visitors3", at: 150, icon: "🦔", name: "Neue Besucher", note: "Ein Igel und eine Eule." },
+    { id: "soup", at: 180, icon: "🍲", name: "Ein neues Rezept", note: "Etwas mit Kürbis …" },
+    { id: "tricks", at: 210, icon: "🤸", name: "Kunststücke", note: "Spiel Ball mit Momo, dann lernt er Tricks." },
+    { id: "visitors4", at: 240, icon: "🐿️", name: "Neue Besucher", note: "Ein Eichhörnchen und ein Fuchs." },
+    { id: "cake", at: 270, icon: "🍰", name: "Ein neues Rezept", note: "Ein Kuchen …" },
+    { id: "hide2", at: 300, icon: "🌲", name: "Verstecken im großen Garten", note: "Jetzt gibt es mehr Verstecke." },
+    { id: "fruit", at: 340, icon: "🍨", name: "Zwei neue Rezepte", note: "Etwas mit Äpfeln …" },
+    { id: "visitors5", at: 380, icon: "✨", name: "Seltene Besucher", note: "Glühwürmchen und Momos Freundin Lotte." },
+    { id: "pie", at: 420, icon: "🥧", name: "Das letzte Rezept", note: "Kürbis und Apfel …" },
+  ];
+  const discovered = (state, id) => DISCOVERIES.findIndex((x) => x.id === id) < state.discover.stage;
+  // The next step and what is still missing for it (null when all are open).
+  function discoverNext(state, now) {
+    const next = DISCOVERIES[state.discover.stage];
+    if (!next) return null;
+    const today = dayKey(now);
+    const todayStars = state.stats.days[today]?.ok || 0;
+    return {
+      ...next,
+      total: Math.max(0, next.at - state.totalStars),
+      today: Math.max(0, DISCOVER_DAILY - todayStars),
+      tomorrow: state.discover.day === today,
+    };
+  }
+  // Opens the next step when it is due; returns it, else null.
+  function discoverStep(state, now) {
+    const next = discoverNext(state, now);
+    if (!next || next.total || next.today || next.tomorrow) return null;
+    state.discover = { stage: state.discover.stage + 1, day: dayKey(now) };
+    return DISCOVERIES[state.discover.stage - 1];
+  }
+
+  /* Seasons, weather and time of day follow the real date and clock. */
+  function seasonAt(now) {
+    const month = new Date(now).getMonth();
+    return month < 2 || month === 11 ? "winter" : month < 5 ? "spring" : month < 8 ? "summer" : "autumn";
+  }
+  const WEATHER_WINDOW = 3 * 3600000;
+  // A small hash, so weather and visitors stay the same within their window.
+  const mix = (n) => {
+    let x = (n * 2654435761) >>> 0;
+    x ^= x >>> 15;
+    x = Math.imul(x, 2246822519) >>> 0;
+    x ^= x >>> 13;
+    return (x >>> 0) / 4294967296;
+  };
+  function weatherAt(now) {
+    const roll = mix(Math.floor(now / WEATHER_WINDOW) + 17);
+    if (seasonAt(now) === "winter") return roll < 0.35 ? "snow" : roll < 0.65 ? "cloud" : "sun";
+    return roll < 0.28 ? "rain" : roll < 0.5 ? "cloud" : "sun";
+  }
+  function daytimeAt(now) {
+    const hour = new Date(now).getHours();
+    return hour >= 20 || hour < 6 ? "night" : hour >= 18 ? "evening" : "day";
+  }
+
+  /*
+   * Visitors for the album. Every visitor can always come; "likes" make it
+   * much more likely (the hint in the album says when). The step that opens
+   * them is "from".
+   */
+  const VISITORS = [
+    { id: "ladybug", fly: true, icon: "🐞", name: "Marienkäfer", from: "album", hint: "Kommt gern bei Sonne.", likes: (c) => c.weather === "sun" },
+    { id: "butterfly", fly: true, icon: "🦋", name: "Schmetterling", from: "album", hint: "Kommt gern im Frühling und Sommer.", likes: (c) => c.season === "spring" || c.season === "summer" },
+    { id: "snail", icon: "🐌", name: "Schnecke", from: "weather", hint: "Kommt gern bei Regen oder zum Salat.", likes: (c) => c.weather === "rain" || c.crops.includes("salad") },
+    { id: "frog", icon: "🐸", name: "Frosch", from: "weather", hint: "Kommt gern bei Regen.", likes: (c) => c.weather === "rain" },
+    { id: "bird", fly: true, icon: "🐦", name: "Vogel", from: "visitors2", hint: "Mag Erdbeeren.", likes: (c) => c.crops.includes("strawberry") },
+    { id: "bee", fly: true, icon: "🐝", name: "Biene", from: "visitors2", hint: "Kommt gern bei Sonne im Sommer.", likes: (c) => c.weather === "sun" && c.season !== "winter" },
+    { id: "hedgehog", icon: "🦔", name: "Igel", from: "visitors3", hint: "Mag Kürbisse und den Herbst.", likes: (c) => c.crops.includes("pumpkin") || c.season === "autumn" },
+    { id: "owl", fly: true, icon: "🦉", name: "Eule", from: "visitors3", hint: "Kommt am Abend und in der Nacht.", likes: (c) => c.daytime !== "day" },
+    { id: "squirrel", icon: "🐿️", name: "Eichhörnchen", from: "visitors4", hint: "Mag Äpfel.", likes: (c) => c.crops.includes("apple") },
+    { id: "fox", icon: "🦊", name: "Fuchs", from: "visitors4", hint: "Kommt am Abend.", likes: (c) => c.daytime === "evening" || c.season === "winter" },
+    { id: "firefly", fly: true, icon: "✨", name: "Glühwürmchen", from: "visitors5", hint: "Leuchtet in Sommernächten.", likes: (c) => c.daytime !== "day" && c.season === "summer" },
+    { id: "lotte", icon: "🐇", name: "Lotte, Momos Freundin", from: "visitors5", hint: "Kommt, wenn Momo richtig glücklich ist.", likes: (c) => c.happy },
+  ];
+  const VISIT_WINDOW = 10 * 60000;
+  function gardenContext(state, now) {
+    const pet = petAt(state.pet, now);
+    return {
+      season: seasonAt(now),
+      weather: weatherAt(now),
+      daytime: daytimeAt(now),
+      crops: state.plots.slice(0, bedCount(state.totalStars)).map((plot) => plot.crop).filter(Boolean),
+      happy: petMood(pet) === "happy",
+    };
+  }
+  /*
+   * The visitor in the garden right now (one per ten minutes, or none), with
+   * its place. null after it was put into the album in this window.
+   */
+  function visitorAt(state, now) {
+    if (!discovered(state, "album")) return null;
+    const window = Math.floor(now / VISIT_WINDOW);
+    if (state.visit === window + 1 || mix(window * 3 + 1) < 0.35) return null;
+    const context = gardenContext(state, now);
+    const open = VISITORS.filter((x) => discovered(state, x.from));
+    // Liked visitors weigh 6, the others 1; new ones count double.
+    const weights = open.map((x) => (x.likes(context) ? 6 : 1) * (state.album[x.id] ? 1 : 2));
+    let roll = mix(window * 3 + 2) * weights.reduce((a, b) => a + b, 0);
+    let visitor = open.at(-1);
+    for (let i = 0; i < open.length; i++) {
+      roll -= weights[i];
+      if (roll < 0) {
+        visitor = open[i];
+        break;
+      }
+    }
+    // Flying visitors in the air, the others on the meadow (Momo walks lower).
+    const y = visitor.fly ? 18 + mix(window * 3 + 4) * 27 : 55 + mix(window * 3 + 4) * 11;
+    return { ...visitor, x: 14 + mix(window * 3 + 3) * 70, y, window };
+  }
+  // Tapping the visitor puts it into the album: "new", "again" or "gone".
+  function collectVisitor(state, now) {
+    const visitor = visitorAt(state, now);
+    if (!visitor) return "gone";
+    state.visit = visitor.window + 1;
+    const first = !state.album[visitor.id];
+    state.album[visitor.id] = Math.min(999, (state.album[visitor.id] || 0) + 1);
+    cheerPet(state, now, 3);
+    return first ? "new" : "again";
+  }
+  // Rain waters every dry bed (only once the weather is discovered).
+  function rainWaters(state, now) {
+    if (!discovered(state, "weather") || weatherAt(now) !== "rain") return 0;
+    let count = 0;
+    for (let i = 0; i < bedCount(state.totalStars); i++)
+      if (water(state, i, now) === "watered") count++;
+    return count;
+  }
+
+  /*
+   * Momo's kitchen: two or three foods make a dish. Dishes fill Momo more and
+   * make him happier than raw food. A wrong mix gives everything back.
+   */
+  const RECIPES = [
+    { id: "bowl", icon: "🥗", name: "Salat-Schüssel", one: "eine Salat-Schüssel", from: "kitchen", needs: ["salad", "carrot"], full: 30, joy: 12 },
+    { id: "shake", icon: "🥤", name: "Erdbeer-Shake", one: "einen Erdbeer-Shake", from: "shake", needs: ["strawberry", "strawberry"], full: 14, joy: 26 },
+    { id: "soup", icon: "🍲", name: "Kürbissuppe", one: "eine Kürbissuppe", from: "soup", needs: ["pumpkin", "carrot"], full: 45, joy: 12 },
+    { id: "cake", icon: "🍰", name: "Möhrenkuchen", one: "einen Möhrenkuchen", from: "cake", needs: ["carrot", "carrot", "apple"], full: 35, joy: 28 },
+    { id: "mash", icon: "🥣", name: "Apfelmus", one: "ein Apfelmus", from: "fruit", needs: ["apple", "apple"], full: 25, joy: 20 },
+    { id: "fruitsalad", icon: "🍨", name: "Obstsalat", one: "einen Obstsalat", from: "fruit", needs: ["strawberry", "apple"], full: 20, joy: 26 },
+    { id: "pie", icon: "🥧", name: "Kürbiskuchen", one: "einen Kürbiskuchen", from: "pie", needs: ["pumpkin", "apple", "carrot"], full: 50, joy: 30 },
+  ];
+  const sameFoods = (a, b) => [...a].sort().join() === [...b].sort().join();
+  // Cooking the foods in the pot: { result: "dish", recipe, first } or { result: "nothing" | "missing" }.
+  function cook(state, foods) {
+    if (!discovered(state, "kitchen") || foods.length < 2 || foods.length > 3) return { result: "nothing" };
+    const counts = {};
+    for (const id of foods) counts[id] = (counts[id] || 0) + 1;
+    if (Object.entries(counts).some(([id, n]) => !CROPS.some((c) => c.id === id) || (state.food[id] || 0) < n))
+      return { result: "missing" };
+    const recipe = RECIPES.find((x) => discovered(state, x.from) && sameFoods(x.needs, foods));
+    if (!recipe) return { result: "nothing" };
+    for (const [id, n] of Object.entries(counts)) {
+      state.food[id] -= n;
+      if (!state.food[id]) delete state.food[id];
+    }
+    state.food[recipe.id] = Math.min(999, (state.food[recipe.id] || 0) + 1);
+    const first = !state.recipes.includes(recipe.id);
+    if (first) state.recipes.push(recipe.id);
+    return { result: "dish", recipe, first };
+  }
+  // Anything Momo can eat: crops and dishes.
+  const FOODS = [...CROPS, ...RECIPES];
+
+  /* Playing with Momo: hide and seek, picking carrots, tricks. */
+  const HIDE_SPOTS = [
+    { x: 14, y: 70, icon: "🌳" }, { x: 86, y: 68, icon: "🌳" }, { x: 50, y: 64, icon: "🌲" },
+    { x: 30, y: 84, icon: "🌲" }, { x: 70, y: 86, icon: "🌳" },
+  ];
+  const hideSpots = (state) => HIDE_SPOTS.slice(0, discovered(state, "hide2") ? 5 : 3);
+  // Found Momo: joy, counted for the album page.
+  function foundMomo(state, now) {
+    state.play.found = Math.min(99999, state.play.found + 1);
+    cheerPet(state, now, 6);
+  }
+  const CATCH_SECONDS = 20;
+  // A round of picking carrots: the best round is kept.
+  function pickedCarrots(state, count, now) {
+    const n = Math.max(0, Math.min(99, Math.floor(count)));
+    const best = n > state.play.best;
+    state.play.best = Math.max(state.play.best, n);
+    cheerPet(state, now, Math.min(15, 3 + Math.floor(n / 2)));
+    return best;
+  }
+  // Tricks Momo learns by playing ball (counted in playPet).
+  const TRICKS = [
+    { id: "roll", icon: "🤸", name: "Purzelbaum", balls: 3 },
+    { id: "wave", icon: "👋", name: "Winken", balls: 8 },
+    { id: "jump", icon: "🦘", name: "Hochsprung", balls: 15 },
+    { id: "dance", icon: "💃", name: "Tanzen", balls: 25 },
+  ];
+  const learnedTricks = (state) => (discovered(state, "tricks") ? TRICKS.filter((x) => state.play.balls >= x.balls) : []);
+
   function newlyUnlocked(before, after) {
     return UNLOCKS.filter((item) => item.at > before && item.at <= after);
   }
@@ -6352,13 +7316,48 @@
         );
     return true;
   }
-  function recommendedGame(state) {
+  /*
+   * The game behind the big "Spielen" button: a different one each time,
+   * drawn at random but weighted towards games that were hardly played and
+   * games where recent tasks needed help. Never the game played last; games
+   * of its category (and, a little, its subject) and the games just before it
+   * count less, so topics take turns. The game opens on its current level.
+   */
+  function recommendedGame(state, now = Date.now(), random = Math.random) {
     const solo = ACTIVITIES.filter(
       (x) => !x.together && isOpen(x.id, state.settings.grade, state),
     );
-    return [...(solo.length ? solo : ACTIVITIES)].sort(
-      (a, b) => (state.lastPlayed[a.id] || 0) - (state.lastPlayed[b.id] || 0),
-    )[0].id;
+    const pool = solo.length ? solo : ACTIVITIES;
+    const played = Object.keys(state.lastPlayed).sort(
+      (a, b) => state.lastPlayed[b] - state.lastPlayed[a],
+    );
+    const last = played[0];
+    const candidates = pool.length > 1 ? pool.filter((x) => x.id !== last) : pool;
+    const weight = (id) => {
+      const game = state.stats?.games?.[id];
+      const recent = game?.recent || [];
+      // Hardly played: up to 3, fading with the number of tasks.
+      const fresh = 3 / (1 + (game?.tasks || 0) / 8);
+      // Learning need: the share of recent tasks that needed help, up to 3.
+      const need =
+        recent.length >= 3 ? 3 * (1 - recent.reduce((a, b) => a + b, 0) / recent.length) : 1;
+      // Not played for a while: up to 1 after a day.
+      const since = state.lastPlayed[id]
+        ? Math.min(1, Math.max(0, now - state.lastPlayed[id]) / 86400000)
+        : 1;
+      let value = 0.3 + fresh + need + since;
+      if (last && categoryOf(id) === categoryOf(last)) value *= 0.3;
+      else if (last && subjectOf(id) === subjectOf(last)) value *= 0.7;
+      if (played.slice(1, 4).includes(id)) value *= 0.5;
+      return value;
+    };
+    const weights = candidates.map((x) => weight(x.id));
+    let roll = random() * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < candidates.length; i++) {
+      roll -= weights[i];
+      if (roll < 0) return candidates[i].id;
+    }
+    return candidates.at(-1).id;
   }
 
   return {
@@ -6386,6 +7385,27 @@
     CONFUSABLE,
     CROPS,
     WARDROBE,
+    DISCOVER_DAILY,
+    DISCOVERIES,
+    isDiscovered: discovered,
+    discoverNext,
+    discoverStep,
+    seasonAt,
+    weatherAt,
+    daytimeAt,
+    VISITORS,
+    visitorAt,
+    collectVisitor,
+    rainWaters,
+    RECIPES,
+    FOODS,
+    cook,
+    hideSpots,
+    foundMomo,
+    CATCH_SECONDS,
+    pickedCarrots,
+    TRICKS,
+    learnedTricks,
     WISH_WINDOW,
     BEDS,
     DECOR,
@@ -6399,6 +7419,8 @@
     EXTEND_WORDS,
     SPELL_WORDS,
     WORD_TYPES,
+    NOUNS,
+    NOUN_GROUPS,
     WORDTYPE_WORDS,
     WORDTYPE_SENTENCES,
     TENSE_VERBS,

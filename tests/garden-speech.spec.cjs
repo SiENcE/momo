@@ -546,6 +546,31 @@ test("numbers are spoken as words, and the number to find never", async ({
     expect(text).not.toMatch(/\d/);
 });
 
+test("dot pictures speak the task that is asked now", async ({ page }) => {
+  await load(page, { levels: { dots: 1 } });
+  await openGame(page, "dots");
+  const q = await page.evaluate(() => window.WieseDebug.question);
+  await expect
+    .poll(() => page.evaluate(() => speechSynthesis.spoken.at(-1)))
+    .toBe(q.tasks[0].speech);
+  await page.locator(`#task-area [data-answer="${q.order[0]}"]`).click();
+  await expect
+    .poll(() => page.evaluate(() => speechSynthesis.spoken.at(-1)))
+    .toBe(q.tasks[1].speech);
+  // A wrong dot: the tip for this task, then the task again.
+  const spare = q.choices.find((x) => !q.order.includes(x));
+  await page.locator(`#task-area [data-answer="${spare}"]`).click();
+  await expect
+    .poll(() => page.evaluate(() => speechSynthesis.spoken.slice(-2)))
+    .toEqual([expect.stringContaining(q.tasks[1].tip.speech), q.tasks[1].speech]);
+  await page.locator("#content-listen").click();
+  await expect
+    .poll(() => page.evaluate(() => speechSynthesis.spoken.at(-1)))
+    .toBe(q.tasks[1].speech);
+  for (const text of await page.evaluate(() => speechSynthesis.spoken))
+    expect(text).not.toMatch(/\d/);
+});
+
 test("adults can switch all speech off and on again", async ({ page }) => {
   await load(page);
   await page.locator("#parents-button").click();
@@ -734,4 +759,112 @@ test("adult area: tabs switch with click and arrow keys", async ({ page }) => {
   await expect
     .poll(() => page.evaluate(() => speechSynthesis.english.length))
     .toBe(1);
+});
+
+test("plurals: Momo reads the remaining cards, never a single letter", async ({ page }) => {
+  await load(page, { levels: { plural: 2 } });
+  await openGame(page, "plural");
+  const q = await page.evaluate(() => window.WieseDebug.question);
+  const wrongCards = q.choices.filter((x) => x !== q.answer);
+  await page.locator(`#task-area [data-answer="${wrongCards[0]}"]`).click();
+  await page.locator(`#task-area [data-answer="${wrongCards[1]}"]`).click();
+  await expect
+    .poll(() => page.evaluate(() => speechSynthesis.spoken))
+    .toContain(`${q.answer}?`);
+  for (const text of await page.evaluate(() => speechSynthesis.spoken)) {
+    expect(text.trim()).not.toMatch(/^\p{L}$/u);
+    // No vowel on its own ("aus a wird ä") – the voice would say its letter name.
+    expect(text).not.toMatch(/(^|[^\p{L}])[aouäöü](?=$|[^\p{L}])/u);
+  }
+});
+
+// Garden discoveries: a save with the first `upTo` steps open.
+const stageOf = (id) => C.DISCOVERIES.findIndex((x) => x.id === id) + 1;
+// A time (local summer day) where a check on a fresh state holds.
+function findTime(check) {
+  const state = C.defaultState();
+  state.discover.stage = 1;
+  for (let t = new Date(2026, 6, 6, 10).getTime(); ; t += 10 * 60000) if (check(state, t)) return t;
+}
+
+test("garden: a visitor comes, a tap puts it into the album", async ({ page }) => {
+  const time = findTime((state, t) => C.visitorAt(state, t));
+  await page.clock.install({ time });
+  await load(page, { discover: { stage: 1, day: "" } });
+  await garden(page);
+  const visitor = C.visitorAt({ ...C.defaultState(), discover: { stage: 1, day: "" } }, time);
+  await expect(page.locator("#album")).toBeVisible();
+  await expect(page.locator("#album-count")).toHaveText("0 von 2");
+  await expect(page.locator("#garden-visitor")).toBeVisible();
+  await page.locator("#garden-visitor").click();
+  await expect(page.locator("#garden-status-text")).toContainText(`Neu in deinem Album: ${visitor.name}`);
+  await expect(page.locator("#garden-visitor")).toBeHidden();
+  await expect(page.locator("#album-count")).toHaveText("1 von 2");
+  await expect(page.locator(".sticker.seen")).toContainText(visitor.name);
+  expect((await stored(page)).album[visitor.id]).toBe(1);
+});
+
+test("garden: nothing new before its step; the next step and what it needs are shown", async ({ page }) => {
+  await load(page, { totalStars: 3 });
+  await garden(page);
+  for (const id of ["#album", "#kitchen", "#fun-panel", "#garden-visitor"])
+    await expect(page.locator(id)).toBeHidden();
+  await expect(page.locator("#discover-note")).toContainText(`noch ${C.DISCOVERIES[0].at - 3} ⭐`);
+});
+
+test("garden: rain waters the dry beds once the weather is discovered", async ({ page }) => {
+  const time = findTime((state, t) => C.weatherAt(t) === "rain");
+  await page.clock.install({ time });
+  const plots = [{ crop: "carrot", step: 0, phase: "dry", since: time - 1000 }, { crop: null }, { crop: null }];
+  await load(page, { discover: { stage: stageOf("weather"), day: "" }, plots });
+  await garden(page);
+  await expect(page.locator("#garden-scene")).toHaveClass(/weather-rain/);
+  await expect(bed(page, 0)).toHaveAttribute("data-state", "growing");
+  await expect(page.locator("#garden-status-text")).toContainText("Der Regen gießt");
+});
+
+test("garden: cooking finds a recipe, the dish feeds Momo; a wrong mix keeps the food", async ({ page }) => {
+  await load(page, { discover: { stage: stageOf("kitchen"), day: "" }, food: { salad: 1, carrot: 2, apple: 1 } });
+  await garden(page);
+  await expect(page.locator("#kitchen")).toBeVisible();
+  await page.locator('[data-cook="carrot"]').click();
+  await page.locator('[data-cook="apple"]').click();
+  await page.locator("#cook").click();
+  await expect(page.locator("#garden-status-text")).toContainText("daraus wird nichts");
+  expect((await stored(page)).food).toEqual({ salad: 1, carrot: 2, apple: 1 });
+  await page.locator("#empty-pot").click();
+  await expect(page.locator("#pot [data-pot]")).toHaveCount(0);
+  await page.locator('[data-cook="salad"]').click();
+  await page.locator('[data-cook="carrot"]').click();
+  await expect(page.locator('[data-cook="salad"]')).toBeDisabled();
+  await page.locator("#cook").click();
+  await expect(page.locator("#garden-status-text")).toContainText("Neues Rezept entdeckt: Salat-Schüssel");
+  await expect(page.locator(".recipe.known")).toContainText("Salat-Schüssel");
+  await page.locator('#food-list [data-food="bowl"]').click();
+  await expect(page.locator("#garden-status-text")).toContainText("Salat-Schüssel");
+  await expect.poll(async () => (await stored(page)).food.bowl).toBeUndefined();
+});
+
+test("garden: hide and seek and picking carrots", async ({ page }) => {
+  await page.clock.install();
+  await load(page, { discover: { stage: stageOf("catch"), day: "" } });
+  await garden(page);
+  await page.locator('[data-fun="hide"]').click();
+  await expect(page.locator("#garden-momo")).toBeHidden();
+  await expect(page.locator("[data-spot]")).toHaveCount(3);
+  let clicks = 0;
+  for (let i = 0; i < 3 && (await page.locator("#garden-game").isVisible()); i++) {
+    await page.locator(`[data-spot="${i}"]`).click();
+    clicks++;
+  }
+  await expect(page.locator("#garden-momo")).toBeVisible();
+  await expect(page.locator("#garden-status-text")).toContainText(clicks === 1 ? "Beim ersten Versuch" : "Momo kichert");
+  await expect.poll(async () => (await stored(page)).play.found).toBe(1);
+  await page.locator('[data-fun="catch"]').click();
+  await page.locator("[data-carrot]").first().click();
+  await expect(page.locator("#catch-count")).toHaveText("🥕 1");
+  await page.clock.runFor(C.CATCH_SECONDS * 1000 + 500);
+  await expect(page.locator("#garden-game")).toBeHidden();
+  await expect(page.locator("#garden-status-text")).toContainText("Neuer Rekord");
+  await expect.poll(async () => (await stored(page)).play.best).toBeGreaterThanOrEqual(1);
 });
