@@ -1901,3 +1901,23 @@ test("el, en oder er: endings and misspellings are shown, the word is clapped", 
     assert.deepEqual([...asks].sort(), config.ask === "both" ? ["ending", "word"] : [config.ask]);
   });
 });
+
+test("new games are marked until the child opens them once", () => {
+  const ids = C.ACTIVITIES.map((x) => x.id);
+  const fresh = (state) => ids.filter((id) => C.isNew(state, id));
+  // A new save knows every game; nothing is marked.
+  assert.deepEqual(fresh(C.defaultState()), []);
+  assert.deepEqual(fresh(C.sanitizeState(null)), []);
+  // Saves from before the mark: the games added with it are new, unless played.
+  assert.deepEqual(fresh(C.sanitizeState({ version: 2 })), ["abcwords", "capital", "ending"]);
+  const old = C.sanitizeState({ version: 2, lastPlayed: { capital: 5 } });
+  assert.deepEqual(fresh(old), ["abcwords", "ending"]);
+  C.markSeen(old, "ending");
+  C.markSeen(old, "ending");
+  const stored = C.sanitizeState(JSON.parse(JSON.stringify(old)));
+  assert.deepEqual(fresh(stored), ["abcwords"]);
+  // Stored strictly: unknown ids drop out; a game added later is new.
+  const later = C.sanitizeState({ version: 2, seen: ids.filter((id) => id !== "tense").concat("bogus") });
+  assert.deepEqual(fresh(later), ["tense"]);
+  assert.ok(!later.seen.includes("bogus"));
+});

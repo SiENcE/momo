@@ -391,6 +391,8 @@
     GRADES.filter((grade) => ACTIVITIES.some((x) => grade.id in x.grades));
   // Categories of a subject with only the open games; empty ones dropped.
   // Without a state only the games of the grade count (grade cards).
+  // Games added together with the "Neu" mark: new for every older save.
+  const MARKED_NEW = ["abcwords", "capital", "ending"];
   function categoriesFor(subject, grade, state = null) {
     return CATEGORIES.filter((x) => x.subject === subject)
       .map((x) => ({ ...x, games: x.games.filter((id) => isOpen(id, grade, state)) }))
@@ -6768,6 +6770,9 @@
       rounds: 0,
       levels: defaultLevels(),
       lastPlayed: {},
+      // Games the child knows: every game of the app when the save starts.
+      // Games added later carry a "Neu" mark until they are opened once.
+      seen: ACTIVITIES.map((x) => x.id),
       // Highest level reached per game (opens games of higher grades early).
       reached: {},
       pet: { full: 40, joy: 60, updatedAt: 0 },
@@ -6894,7 +6899,18 @@
       const best = Math.max(stored, ...history.map(([, level]) => level));
       if (best > 0) state.reached[mode] = best;
     }
+    // Saves from before the "Neu" mark knew every game except those added with it.
+    const ids = ACTIVITIES.map((x) => x.id);
+    const seen = Array.isArray(raw.seen) ? raw.seen : ids.filter((id) => !MARKED_NEW.includes(id));
+    state.seen = ids.filter((id) => seen.includes(id) || state.lastPlayed[id] || state.stats.games[id]);
     return state;
+  }
+  // A game is new for the child until it is opened for the first time.
+  function isNew(state, mode) {
+    return !state.seen.includes(mode);
+  }
+  function markSeen(state, mode) {
+    if (isNew(state, mode)) state.seen.push(mode);
   }
 
   /*
@@ -7827,6 +7843,8 @@
     subjectsFor,
     isOpen,
     openGames,
+    isNew,
+    markSeen,
     unlockedBy,
     levelGrade,
     gradeStart,

@@ -1148,3 +1148,28 @@ test("Groß oder klein: a tap gives the capital, a wrong word is named, help com
   await expect(page.locator("#feedback")).toHaveClass(/correct/);
   await expect(page.locator("#feedback")).toContainText("Nomen schreibt man groß.");
 });
+
+test("new games show 'Neu' until they are opened once", async ({ page }) => {
+  // The seeded save is from before the new games: they are marked.
+  const badge = (selector) => page.locator(`${selector} .new-badge`);
+  await expect(badge('[data-subject="deutsch"]')).toHaveText("✨ Neu");
+  await expect(badge('[data-subject="mathe"]')).toHaveCount(0);
+  await page.locator('[data-subject="deutsch"]').click();
+  await expect(badge('[data-category="abc"]')).toBeVisible();
+  await expect(badge('[data-category="spelling"]')).toBeVisible();
+  await expect(badge('[data-category="hearing"]')).toHaveCount(0);
+  await page.locator('[data-category="abc"]').click();
+  await expect(badge('.activity-card[data-activity="abcwords"]')).toBeVisible();
+  await expect(badge('.activity-card[data-activity="order"]')).toHaveCount(0);
+  await page.locator('.activity-card[data-activity="abcwords"]').click();
+  await page.locator("#leave-game").click();
+  await expect(badge('.activity-card[data-activity="abcwords"]')).toHaveCount(0);
+  await page.locator("#menu-back").click();
+  await expect(badge('[data-category="abc"]')).toHaveCount(0);
+  await expect(badge('[data-category="spelling"]')).toBeVisible();
+  // A fresh start knows every game: nothing is new.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await chooseGrade(page);
+  await expect(page.locator(".new-badge")).toHaveCount(0);
+});

@@ -39,6 +39,8 @@ Sonst muss das Kind nichts einstellen. Auf der Startseite gibt es einen großen 
 
 Das ✕ im Spiel und „Anderes Spiel“ führen zurück zum Bereich, „← Zurück“ eine Stufe höher.
 
+**Neue Spiele** tragen ein „✨ Neu“-Schild, bis das Kind sie zum ersten Mal öffnet. Das Schild steht auch auf dem Fach und dem Bereich, in denen das neue Spiel liegt, damit das Kind es findet. Wer neu anfängt, sieht keine Schilder: Neu sind nur Spiele, die nach dem Start des Spielstands dazugekommen sind (bei älteren Spielständen „ABC-Wörter“, „Groß oder klein?“ und „el, en oder er?“).
+
 - **Eine Runde = 3 Sterne.** Einen Stern gibt es, wenn eine Aufgabe beim ersten Versuch klappt. Eine Runde endet nach 3 Sternen oder spätestens nach 6 Aufgaben.
 - **Dynamische Schwierigkeit:** Klappt eine Aufgabe sofort, ist die nächste eine Stufe schwerer. Nach einem Fehler folgt eine ähnliche Aufgabe auf derselben Stufe. Nach zwei Aufgaben mit Fehlern hintereinander wird es eine Stufe leichter. Die Stufe wird pro Spiel gespeichert, jedes Spiel wird mit dem Fortschritt schwerer.
 - **Hilfe in Stufen statt sichtbarer Lösung:** Nach dem ersten Fehler gibt Momo einen Tipp (und liest ihn vor), nach dem zweiten erscheint eine ABC-Hilfe bzw. das Bild. Bei „Hören & tippen“ leuchtet nach drei Fehlversuchen der richtige Buchstabe, bei „ABC-Wörter“ und „Groß oder klein?“ die nächste richtige Karte bzw. das nächste Wort. Falsch getippte Karten werden ausgegraut.

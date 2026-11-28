@@ -22,7 +22,7 @@ for %%F in (%FILES%) do (
 )
 if not exist "audio\laute\*.wav" (
   echo Fehlt: audio\laute\*.wav
-  echo Erst tools\generate-laute.ps1 ausfuehren.
+  echo Erst "node tools\import-klettres.cjs" ausfuehren.
   goto :fail
 )
 
