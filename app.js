@@ -917,7 +917,10 @@
       // First listen again, then the spelling rule as a written and spoken tip.
       const rule = C.MERK_RULES[q.rule];
       replay = q.speech;
-      if (n === 1) message = "Das ist ein Merkwort: Man schreibt es anders, als man es hört. Hör noch einmal hin!";
+      if (n === 1)
+        message = rule.plain
+          ? "Hör noch einmal genau hin! Nicht jedes Wort ist ein Merkwort."
+          : "Das ist ein Merkwort: Man schreibt es anders, als man es hört. Hör noch einmal hin!";
       else {
         message = `Tipp: ${rule.text}`;
         $("#merk-tip").textContent = rule.text;

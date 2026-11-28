@@ -1014,7 +1014,7 @@ test("syllables and lengthening never hand a single letter to the voice", () => 
   for (const [, spelled] of C.SYLLABLE_WORDS)
     for (const syllable of spelled.split("-")) assert.ok(syllable.length >= 2, spelled);
   for (const [, word, long] of C.EXTEND_WORDS) {
-    assert.ok("dtgkb".includes(word.at(-1)), word);
+    assert.ok("dtgkbp".includes(word.at(-1)), word);
     assert.ok(long.length > word.length);
   }
   const random = seeded(16);
@@ -1029,7 +1029,7 @@ test("syllables and lengthening never hand a single letter to the voice", () => 
           else assert.equal(q.answer, q.syllables[q.gap]);
         } else {
           assert.equal(q.stem + q.answer, q.word);
-          assert.deepEqual([...q.choices].sort().join(""), [q.answer, { d: "t", t: "d", g: "k", k: "g", b: "p" }[q.answer]].sort().join(""));
+          assert.deepEqual([...q.choices].sort().join(""), [q.answer, { d: "t", t: "d", g: "k", k: "g", b: "p", p: "b" }[q.answer]].sort().join(""));
           // The ending is played as a sound file after solving, not spoken.
           assert.deepEqual(q.explain.speech.at(-1), { laut: q.answer.toUpperCase() });
         }
@@ -1624,6 +1624,8 @@ test("articles and plurals: right forms, typical slips, one right card", () => {
         assert.equal(q.answer, q.plural ? "die" : noun.article);
         assert.equal(q.shown, q.plural ? noun.plural : noun.word);
         if (q.plural) assert.notEqual(noun.plural, noun.word);
+        // Without a picture "Mädchen" could be das (one) or die (many).
+        if (!q.picture) assert.notEqual(noun.plural, noun.word, q.word);
       }
     }
   for (let level = 0; level <= C.maxLevel("plural"); level++)
@@ -1642,6 +1644,13 @@ test("articles and plurals: right forms, typical slips, one right card", () => {
         assert.equal(q.choices.filter((x) => x === noun.plural).length, 1);
       }
       if (q.ask === "singular") assert.equal(q.answer, noun.word);
+      // Made-up umlauts stay readable: never Boöte or Pöliziste, never Bienee.
+      if (q.ask !== "count")
+        for (const card of q.choices) {
+          assert.ok(!/[aeiou][öü]|[eiou]ä|ee$/i.test(card) || card === q.answer, card);
+          // Only the stressed vowel changes.
+          if (noun.word === "Polizist") assert.ok(!/ö/.test(card), card);
+        }
       if (q.ask === "withArticle") {
         assert.equal(q.answer, `die ${noun.plural}`);
         assert.equal(q.choices.filter((x) => x.startsWith("die ") && x.endsWith(` ${noun.plural}`)).length, 1);
@@ -1887,6 +1896,9 @@ test("el, en oder er: endings and misspellings are shown, the word is clapped", 
       if (q.ask === "ending") {
         assert.deepEqual([...q.choices].sort(), ["el", "en", "er"]);
         assert.equal(q.stem + q.answer, q.word);
+        // Without a picture only one card may make a word (not unten – unter).
+        if (!q.picture)
+          assert.ok(!C.ENDING_WORDS.some((x) => x.stem.toLowerCase() === q.stem.toLowerCase() && x.word !== q.word), q.word);
       } else {
         // Without the e (Vogl) and with the letters swapped (Vogle).
         assert.equal(q.answer, q.word);
@@ -1920,4 +1932,82 @@ test("new games are marked until the child opens them once", () => {
   const later = C.sanitizeState({ version: 2, seen: ids.filter((id) => id !== "tense").concat("bogus") });
   assert.deepEqual(fresh(later), ["tense"]);
   assert.ok(!later.seen.includes("bogus"));
+});
+
+test("review fixes: spoken numbers, number line to 20, no empty steps", () => {
+  assert.equal(C.numberWord(1100), "tausendeinhundert");
+  assert.equal(C.numberWord(7100), "siebentausendeinhundert");
+  assert.equal(C.numberWord(23150), "dreiundzwanzigtausendeinhundertfünfzig");
+  assert.equal(C.numberWord(1000), "tausend");
+  assert.equal(C.numberWord(2099), "zweitausendneunundneunzig");
+  const random = seeded(77);
+  // Level 0 of the number line is the grade-1 entry: it stays within 0 to 20.
+  for (let i = 0; i < 200; i++) {
+    const q = C.makeQuestion("line", 0, null, random);
+    assert.equal(q.from, 0);
+    assert.ok(Number(q.answer) > 0 && Number(q.answer) < 20, q.answer);
+  }
+  // "ein Meter", "ein Zehner", "ein Ding": never "eins" before a noun ("eins Komma fünf" is fine).
+  const speechOf = (value) => JSON.stringify(value ?? "");
+  for (const mode of ["units", "double", "packets", "venn", "times", "complete", "cross"])
+    for (let level = 0; level <= C.maxLevel(mode); level++) {
+      let previous = null;
+      for (let i = 0; i < 300; i++) {
+        const q = C.makeQuestion(mode, level, previous, random);
+        previous = q;
+        const spoken = [q.speech, q.explain?.speech, q.tip?.speech, q.help?.speech, q.help2?.speech].map(speechOf).join(" ");
+        assert.ok(!/(?<!Komma )\beins (Meter|Euro|Zehner|Einer|Ding|Kilometer|Kilogramm|Liter)/i.test(spoken), `${mode} ${level}: ${spoken}`);
+        // No step that adds or takes nothing.
+        const shown = [q.explain?.text, q.help?.text, q.help2?.text].join(" ");
+        assert.ok(!/[+−] 0\b/.test(shown), `${mode} ${level}: ${shown}`);
+      }
+    }
+  // A 2 · 2 field is 2 + 2 as well, so that card is not offered as wrong.
+  for (let i = 0; i < 400; i++) {
+    const q = C.makeQuestion("times", 1, null, random);
+    if (q.answer === "2 · 2") assert.ok(!q.choices.includes("2 + 2"));
+  }
+});
+
+test("review fixes: Merkwörter have plain words as contrast, lengthening asks p too", () => {
+  const random = seeded(78);
+  const special = /[cqvxy]/i;
+  C.LEVELS.merk.forEach((config, level) => {
+    const plain = new Set();
+    for (let i = 0; i < 200; i++) {
+      const q = C.makeQuestion("merk", level, null, random);
+      plain.add(Boolean(C.MERK_RULES[q.rule].plain));
+      // A plain word is written as it sounds: its answer has no special letter.
+      assert.equal(special.test(q.answer), !C.MERK_RULES[q.rule].plain, q.word);
+    }
+    // The first levels introduce one letter each; from the mixed levels on both kinds come.
+    assert.deepEqual([...plain].sort(), level < 5 ? [false] : [false, true], config.label);
+  });
+  const ends = new Set();
+  for (let i = 0; i < 300; i++) ends.add(C.makeQuestion("extend", 1, null, random).answer);
+  assert.ok(ends.has("b") && ends.has("p"));
+  // Lid, häute and Läute are words too: such gaps are not asked.
+  const spelled = Object.values(C.SPELL_WORDS).flat().map((x) => x[1]);
+  for (const word of ["L[ie]d", "h[eu]te", "L[eu]te"]) assert.ok(!spelled.includes(word), word);
+});
+
+test("review fixes: English pictures that look alike never share a task", () => {
+  const random = seeded(79);
+  const groups = [["cloud", "rain"], ["bear", "teddy"], ["mum", "girl", "grandma"], ["dad", "boy", "grandpa"], ["pen", "pencil", "crayon"]];
+  for (const mode of ["enwords", "enmissing", "enpattern"])
+    C.LEVELS[mode].forEach((config, level) => {
+      if (config.similar) return;
+      for (let i = 0; i < 400; i++) {
+        const q = C.makeQuestion(mode, level, null, random);
+        assert.equal(q.choices.length, config.choices);
+        for (const group of groups)
+          assert.ok(q.choices.filter((x) => group.includes(x)).length <= 1, `${mode} ${level}: ${q.choices}`);
+      }
+    });
+  // Number cards stay inside the level: beyond twenty there is no English word.
+  C.LEVELS.ennumbers.forEach((config, level) => {
+    for (let i = 0; i < 300; i++)
+      for (const card of C.makeQuestion("ennumbers", level, null, random).choices)
+        assert.ok(Number(card) >= 1 && Number(card) <= config.max, `${level}: ${card}`);
+  });
 });
