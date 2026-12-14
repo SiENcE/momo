@@ -1101,13 +1101,16 @@ test("grades: every game names the first level of each of its grades", () => {
       assert.ok(C.levelGrade(activity.id, level) >= C.levelGrade(activity.id, level - 1), activity.id);
   }
   const available = C.availableGrades().map((x) => x.id);
-  assert.deepEqual(available, [1, 2, 3, 4]);
+  assert.deepEqual(available, [C.PRESCHOOL, 1, 2, 3, 4]);
   assert.equal(C.levelGrade("tenfold", C.gradeStart("tenfold", 4)), 4);
   assert.equal(C.levelGrade("placetable", C.maxLevel("placetable")), 4);
   // Grade 2 offers every game up to grade 2, grade 1 the ones that start in grade 1;
-  // a few games only start in grade 3 and show from there on.
+  // a few games only start in grade 3 and show from there on, and games that
+  // end with grade 1 (rhymes from preschool) are too easy for grade 2.
   const third = ["column", "units", "tense", "mix"];
-  assert.ok(C.ACTIVITIES.every((x) => C.inGrade(x.id, 2) !== third.includes(x.id)));
+  const easy = C.ACTIVITIES.filter((x) => Math.max(...Object.keys(x.grades).map(Number)) < 2).map((x) => x.id);
+  assert.deepEqual(easy, ["rhyme", "clap", "tapcount", "glance", "where"]);
+  assert.ok(C.ACTIVITIES.every((x) => C.inGrade(x.id, 2) !== (third.includes(x.id) || easy.includes(x.id))));
   // Above its highest grade a game is too easy and hidden; English has no
   // levels beyond grade 2 and stays for beginners in grades 3 and 4.
   const last = (id) => Math.max(...Object.keys(C.ACTIVITIES.find((x) => x.id === id).grades).map(Number));
@@ -2010,4 +2013,121 @@ test("review fixes: English pictures that look alike never share a task", () => 
       for (const card of C.makeQuestion("ennumbers", level, null, random).choices)
         assert.ok(Number(card) >= 1 && Number(card) <= config.max, `${level}: ${card}`);
   });
+});
+
+test("preschool: a grade before grade 1 with its own games, never opening school games", () => {
+  assert.equal(C.GRADES[0].id, C.PRESCHOOL);
+  assert.notEqual(C.PRESCHOOL, 0, "0 stays 'not chosen yet'");
+  assert.equal(C.gradeShort(C.PRESCHOOL), "Vorschule");
+  assert.equal(C.gradeShort(2), "Kl. 2");
+  const state = C.defaultState();
+  assert.ok(C.setGrade(state, C.PRESCHOOL));
+  const open = C.openGames(state);
+  assert.ok(open.includes("rhyme"));
+  assert.ok(open.every((id) => C.levelGrade(id, 0) === C.PRESCHOOL), open.join());
+  assert.deepEqual(C.subjectsFor(C.PRESCHOOL, state).map((x) => x.id), ["deutsch", "mathe"]);
+  assert.deepEqual(open, ["rhyme", "clap", "tapcount", "glance", "where"]);
+  assert.ok(open.includes(C.recommendedGame(state)));
+  // Climbing into the grade-1 levels opens no school games: they need reading.
+  state.levels.rhyme = C.maxLevel("rhyme");
+  state.reached.rhyme = C.maxLevel("rhyme");
+  assert.deepEqual(C.openGames(state), open);
+  assert.equal(C.levelGrade("rhyme", C.gradeStart("rhyme", 1)), 1);
+  // Grade 1 shows the rhymes too, starting at their grade-1 levels.
+  const first = C.defaultState();
+  C.setGrade(first, 1);
+  assert.ok(C.openGames(first).includes("rhyme"));
+  assert.equal(first.levels.rhyme, C.gradeStart("rhyme", 1));
+  // Stored strictly and kept.
+  const kept = C.sanitizeState(JSON.parse(JSON.stringify(state)));
+  assert.equal(kept.settings.grade, C.PRESCHOOL);
+  assert.equal(kept.levels.rhyme, C.maxLevel("rhyme"));
+  // Statistics count preschool tasks under their own grade.
+  C.recordTask(kept, { mode: "rhyme", level: 1, startLevel: 0, firstTry: true, mistakes: 0, ms: 3000 }, Date.now());
+  assert.deepEqual(kept.stats.grades[C.PRESCHOOL], { tasks: 1, ok: 1 });
+  const report = C.buildReport(kept);
+  assert.equal(report.grade, "Vorschule");
+  assert.ok(report.gradeLevels.some((x) => x.id === C.PRESCHOOL && x.tasks === 1));
+});
+
+test("Reime finden: one picture rhymes (or one does not), every picture is named", () => {
+  const random = seeded(5);
+  const words = C.RHYME_WORDS.flat();
+  assert.equal(new Set(words.map(([icon]) => icon)).size, words.length, "unique icons");
+  assert.equal(new Set(words.map(([, word]) => word)).size, words.length, "unique words");
+  const familyOf = (word) => C.RHYME_WORDS.findIndex((family) => family.some(([, x]) => x === word));
+  for (let level = 0; level <= C.maxLevel("rhyme"); level++) {
+    const config = C.LEVELS.rhyme[level];
+    let previous = null;
+    let sameStart = 0;
+    for (let i = 0; i < 60; i++) {
+      const q = C.makeQuestion("rhyme", level, previous, random);
+      assert.equal(q.choices.length, config.choices, `level ${level}`);
+      assert.equal(new Set(q.choices).size, q.choices.length);
+      assert.ok(q.choices.includes(q.answer));
+      for (const word of q.choices) assert.ok(q.icons[word], word);
+      if (previous) assert.notEqual(q.family, previous.family, "a new rhyme every task");
+      // Every picture is said once and lights up while it is said.
+      const named = q.speech.filter((part) => part?.de);
+      assert.deepEqual(named.map((part) => part.de.replace("?", "")), q.choices);
+      assert.ok(named.every((part) => part.highlight === `[data-answer="${part.de.replace("?", "")}"]`));
+      const families = q.choices.map(familyOf);
+      if (q.ask === "match") {
+        assert.equal(familyOf(q.word), familyOf(q.answer));
+        assert.notEqual(q.word, q.answer);
+        assert.ok(!q.choices.includes(q.word));
+        // The other pictures rhyme neither with the word nor with each other.
+        assert.equal(new Set(families).size, families.length);
+        if (q.choices.some((x) => x !== q.answer && x[0] === q.word[0])) sameStart++;
+        assert.equal(q.picture, config.picture !== false);
+      } else {
+        assert.equal(families.filter((x) => x === q.family).length, config.choices - 1);
+        assert.notEqual(familyOf(q.answer), q.family);
+      }
+      previous = q;
+    }
+    if (config.sameStart) assert.ok(sameStart > 40, `level ${level}: same first sound ${sameStart}`);
+  }
+});
+
+test("preschool games: claps, counting, dots at a glance and where Momo is", () => {
+  const random = seeded(9);
+  for (const mode of ["clap", "tapcount", "glance", "where"])
+    for (let level = 0; level <= C.maxLevel(mode); level++) {
+      const config = C.LEVELS[mode][level];
+      let previous = null;
+      for (let i = 0; i < 60; i++) {
+        const q = C.makeQuestion(mode, level, previous, random);
+        if (mode !== "where") {
+          // Number cards: a row of neighbours from 1 to 10 with the answer in it.
+          const numbers = q.choices.map(Number);
+          assert.ok(numbers.every((x, k) => x >= 1 && x <= 10 && (!k || x === numbers[k - 1] + 1)), q.choices.join());
+        }
+        if (mode === "clap") {
+          assert.ok(config.sizes.includes(q.syllables.length));
+          assert.equal(q.answer, String(q.syllables.length));
+          assert.ok(q.syllables.every((x) => x.length >= 2), "Momo claps syllables, never letters");
+        }
+        if (mode === "tapcount") {
+          assert.ok(q.number >= config.min && q.number <= config.max);
+          assert.equal(q.points.length, q.number);
+          assert.notEqual(q.icon, previous?.icon);
+          assert.equal(q.say, config.say);
+          // The voice asks for the number, never says it before the child counted.
+          assert.ok(!q.speech.includes(C.numberWord(q.number)));
+        }
+        if (mode === "glance") {
+          assert.ok(q.number >= 1 && q.number <= config.max);
+          assert.equal(q.flash, config.flash);
+          if (q.show === "scatter") assert.equal(q.points.length, q.number);
+        }
+        if (mode === "where") {
+          assert.equal(q.choices.length, config.choices);
+          assert.ok(q.choices.every((x) => config.preps.includes(x)));
+          assert.ok(!(q.choices.includes("in") && q.choices.includes("hinter")), "in and hinter look alike");
+          assert.equal(q.speech, `Momo ist ${q.answer} ${q.at}.`);
+        }
+        previous = q;
+      }
+    }
 });
