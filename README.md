@@ -2,7 +2,7 @@
 
 **Direkt ausprobieren:** https://sience.github.io/momo/
 
-Momo ist eine freundliche Lern-App für Deutsch, Mathe und Englisch in der Grundschule (früher hieß sie „Wörterwiese“). Es gibt Spiele für die 1. und 2. Klasse (ab etwa 6 Jahren) und erste Spiele für die 3. und 4. Klasse (große Zahlen bis zur Million); weitere folgen. Momo, der kleine Hase, begleitet kurze Übungen, die sich automatisch an das Kind anpassen. Mit den gesammelten Sternen pflanzt das Kind im Garten Futter für Momo – ohne Zeitdruck, Minuspunkte oder Werbung.
+Momo ist eine freundliche Lern-App für Deutsch, Mathe und Englisch in der Grundschule (früher hieß sie „Wörterwiese“). Es gibt Spiele für die 1. und 2. Klasse (ab etwa 6 Jahren), erste Spiele für die 3. und 4. Klasse (große Zahlen bis zur Million) und erste Hörspiele für die Vorschule; weitere folgen. Momo, der kleine Hase, begleitet kurze Übungen, die sich automatisch an das Kind anpassen. Mit den gesammelten Sternen pflanzt das Kind im Garten Futter für Momo – ohne Zeitdruck, Minuspunkte oder Werbung.
 
 ## Starten
 
@@ -22,12 +22,13 @@ Beim ersten Start fragt Momo einmal: „In welche Klasse gehst du?“ Angeboten 
 
 | Klasse | Was dazugehört |
 | --- | --- |
+| Vorschule | Reime finden, Klatsch mit! (Silben), Zähl mit Momo, Auf einen Blick, Wo ist Momo? – nur hören, schauen und antippen, nichts lesen |
 | 1. Klasse | die ersten Stufen von: Laute, Anlaute, Laute verbinden, ABC, Silben, Merken, der/die/das und ein/eine, eins oder viele; Mengen, Zahlen bis 20, Rechenrahmen bis 20, Schwesteraufgaben und Punktebilder bis 20, über die 10 rechnen, Geld bis 20 Cent, volle und halbe Stunden, Säulen lesen; Englisch |
 | 2. Klasse | die höheren Stufen davon und zusätzlich Merkwörter, Wörter verlängern, doppelte Mitlaute und ie (Schreib-Detektiv), Großschreibung von Nomen, Namen und Satzanfang (Groß oder klein?), Wörter mit -el, -en, -er am Ende (Vogel, Regen, Käfer), Wörter nach dem ABC ordnen, auch nach dem 2. Buchstaben (ABC-Wörter), Nomen, Verben und Adjektive, Personen/Tiere/Dinge/Pflanzen, Einzahl und Mehrzahl (auch mit Umlaut); Zahlenhaus, Hundertertafel, Weiterzählen, Vergleichen, Ordnen, Zahlen-Nachbarn, Kopfrechnen bis 20 (Blitzrechnen, Ergänzen, Doppelt und halb, Tausch und Umkehr), Rechenrahmen bis 100, Rechen-Päckchen (kleine Schwester), Punktebild, Zehner rechnen und Einmaleins |
 | 3. Klasse | Deutsch: ck und tz, ä und äu durch verwandte Wörter, Wörter nach dem 2. und 3. Buchstaben ordnen, Großschreibung von Verben als Nomen und Gefühlen (das Schwimmen, die Freude), Wortarten ohne Bild und im Satz, Pronomen, Zeitformen (Gegenwart und Vergangenheit, auch unregelmäßig: gehen – ging). Mathe: Große Zahlen bis 1000, mit Hundertern rechnen (352 + 300, 370 + _ = 400), schriftlich plus und minus, Geteiltaufgaben, Ergänzen bis 100, das Doppelte und die Hälfte bis 100, Rechen-Mix (alle Rechenarten bis 100, mit Platzhaltern: 42 : _ = 6, 34 + _ = 61), Zehner und Einer bündeln und zerlegen, Nachbarzehner, Plus und Minus zweistellig, Weiterzählen in 100er-, 50er- und 25er-Schritten, Vergleichen bis 1000, Umrechnen (m und cm, € und ct, Stunden und Minuten) |
 | 4. Klasse | Deutsch: ss oder ß, das oder dass, Verben als Nomen (das Schwimmen), Artikel, Perfekt mit habe oder bin, alle vier Zeitformen. Mathe: Große Zahlen bis zur Million, mit Tausendern rechnen, schriftlich bis zur Million und mit drei Zahlen, Zehnereinmaleins, Malnehmen durch Zerlegen, Teilen mit Rest, große Schritte, Vergleichen bis zur Million, kg, km und l, Brüche (½ kg, ¾ h) und Kommazahlen (2,50 €) |
 
-Jedes Spiel gehört zu den Klassen von seiner ersten bis zu seiner letzten Stufen-Klasse. **Für ältere Kinder zu leichte Spiele verschwinden:** Ein Spiel ohne Stufen der 3. Klasse (z. B. Laute üben, ABC-Nachbarn, Silben klatschen, Mengen, Blitzrechnen, Geld und Uhr) erscheint ab der 3. Klasse nicht mehr, eines ohne Stufen der 4. Klasse (z. B. Ergänzen, Rechen-Mix, Zahlen-Nachbarn) ab der 4. Klasse nicht mehr. Englisch bleibt: Dort gibt es nur Stufen der 1. und 2. Klasse, die auch für Anfänger der 3. und 4. Klasse passen. „Schriftlich rechnen“, „Umrechnen“, „Zeitformen“ und „Rechen-Mix“ beginnen erst in der 3. Klasse.
+Jedes Spiel gehört zu den Klassen von seiner ersten bis zu seiner letzten Stufen-Klasse. **Für ältere Kinder zu leichte Spiele verschwinden:** Ein Spiel ohne Stufen der 3. Klasse (z. B. Laute üben, ABC-Nachbarn, Silben klatschen, Mengen, Blitzrechnen, Geld und Uhr) erscheint ab der 3. Klasse nicht mehr, eines ohne Stufen der 4. Klasse (z. B. Ergänzen, Rechen-Mix, Zahlen-Nachbarn) ab der 4. Klasse nicht mehr. Englisch bleibt: Dort gibt es nur Stufen der 1. und 2. Klasse, die auch für Anfänger der 3. und 4. Klasse passen. „Schriftlich rechnen“, „Umrechnen“, „Zeitformen“ und „Rechen-Mix“ beginnen erst in der 3. Klasse. „Reime finden“ (Vorschule und 1. Klasse) erscheint ab der 2. Klasse nicht mehr.
 
 Spiele, die erst in einer höheren Klasse beginnen (z. B. Zahlenhaus oder Einmaleins), erscheinen für jüngere Kinder, sobald sie in einem passenden Spiel alle Aufgaben ihrer Klasse geschafft haben – also dort auf den Stufen der höheren Klasse angekommen sind. Passend heißt: ein Spiel aus demselben Bereich (Zahlen-Blick oder Zahlen bauen öffnen das Zahlenhaus, Silben klatschen öffnet Merkwörter und Wörter verlängern). Hat der Bereich kein solches Spiel (Vergleichen, Einmaleins, Messen), reicht ein Spiel desselben Fachs. „Schriftlich rechnen“ öffnet sich zum Beispiel, wenn „Zehner rechnen“ bei den Hunderter-Aufgaben der 3. Klasse angekommen ist, „Zeitformen“ über die „Wortarten“. Das Kind sieht dann auf der Ergebnis-Seite „Neu: Spiel …!“. Einmal geöffnete Spiele bleiben offen, auch wenn es später wieder leichter wird. Zu leichte Spiele öffnen sich so nie.
 
@@ -46,10 +47,22 @@ Das ✕ im Spiel und „Anderes Spiel“ führen zurück zum Bereich, „← Zur
 - **Hilfe in Stufen statt sichtbarer Lösung:** Nach dem ersten Fehler gibt Momo einen Tipp (und liest ihn vor), nach dem zweiten erscheint eine ABC-Hilfe bzw. das Bild. Bei „Hören & tippen“ leuchtet nach drei Fehlversuchen der richtige Buchstabe, bei „ABC-Wörter“ und „Groß oder klein?“ die nächste richtige Karte bzw. das nächste Wort. Falsch getippte Karten werden ausgegraut.
 - Nach einer richtigen Antwort geht es automatisch weiter.
 
-## Deutsch: die zwanzig Spiele und ihre Stufen
+### Vorschule
+
+Für Kinder vor der 1. Klasse gibt es die Klasse **„Vorschule“**. Vorschulkinder können noch nicht lesen, deshalb ist dort einiges anders:
+
+- **Momo liest immer vor**, auch wenn die Schalter unter „Vorlesen“ aus sind. Die erste Aufgabe einer Runde liest er ganz vor, die folgenden nur kurz (nur die Aufgabe selbst, ohne Erklärung). Nach einem Fehler erklärt er wieder alles, und auch die Aufgabe danach liest er wieder ganz vor. Nach einer richtigen Antwort gibt es nur ein kurzes Lob. Auch die Ergebnis-Seite wird vorgelesen.
+- **Erst hören, dann öffnen:** Beim ersten Antippen sagt Momo den Namen des Fachs oder Spiels und die Karte bekommt einen goldenen Rahmen mit ▶. Beim zweiten Antippen geht es los. Der große „Spielen“-Knopf startet sofort.
+- **Keine Bereiche:** Ein Fach zeigt gleich seine Spiele.
+- **Zahlenkarten** zeigen eine Ziffer, auf den ersten Stufen mit genauso vielen Punkten darunter. Silben werden mit Klatsch-Karten (👏👏) beantwortet.
+- Es erscheinen nur die Vorschul-Spiele. Schulspiele öffnen sich nicht von selbst, auch wenn ein Spiel schon Aufgaben der 1. Klasse erreicht – sie brauchen Lesen. Wenn das Kind so weit ist, stellen Erwachsene unter „Für Erwachsene → Überblick“ die 1. Klasse ein.
+
+## Deutsch: die zweiundzwanzig Spiele und ihre Stufen
 
 | Spiel              | Was wird geübt?                       | Wie es schwerer wird                                                          |
 | ------------------ | ------------------------------------- | ----------------------------------------------------------------------------- |
+| Reime finden       | Reime hören: „Was reimt sich auf Maus?“ – Momo nennt jedes Bild, das Bild leuchtet dabei auf | 2 Bilder → 3 Bilder → ein falsches Bild fängt gleich an (Maus – Mücke) (Vorschule) → Was reimt sich nicht? → nur hören, 4 Bilder → Was reimt sich nicht? 4 Bilder (1. Klasse) |
+| Klatsch mit!       | Silben hören (Vorschule): Wie oft klatschst du bei „Banane“? Die Karten zeigen Klatschhände; Momo klatscht als Hilfe mit, dann erscheinen die Silbenbögen | 1–2 Silben mit 2, dann 3 Karten → bis 3 → 2 oder 3 → bis 4 → nur hören |
 | Hören & tippen     | Laut hören, Buchstaben antippen       | A–H → I–P → Q–Z → ganzes ABC, 5 bis 26 Tasten, kleine Buchstaben, ähnliche Laute (B/P, D/T …) |
 | Anlaut-Detektiv    | Anfangslaut eines gehörten Wortes     | 3 → 4 Karten, ohne Bild, ähnlich klingende Laute (M/N, B/P, D/T …); umgekehrt: Laut hören, Bild wählen |
 | Laute-Zauber       | Einzelne Laute zu einem Wort verbinden („o – m – a“ → Oma) | 3 → 6 Laute, ähnliche Wörter (Rose/Hose/Dose), längere Pausen, später geschriebene Wörter lesen statt Bilder |
@@ -71,7 +84,7 @@ Das ✕ im Spiel und „Anderes Spiel“ führen zurück zum Bereich, „← Zur
 | Quatschwort-Echo 👥 | Fantasiewörter nachsprechen           | 2 bis 5 Silben, schwierige Lautverbindungen, zwei Wörter                      |
 | Mitmach-Spiel 👥   | Bewegungsfolgen nachmachen            | 2 bis 5 Bewegungen, auch rückwärts                                            |
 
-## Mathe: die einunddreißig Spiele (Zahlenraum bis 100, in der 3. und 4. Klasse bis 1000 und bis zur Million)
+## Mathe: die vierunddreißig Spiele (Zahlenraum bis 100, in der 3. und 4. Klasse bis 1000 und bis zur Million)
 
 Die Aufgaben orientieren sich an typischen Arbeitsheft-Seiten der 2. Klasse.
 
@@ -79,6 +92,8 @@ Die Aufgaben orientieren sich an typischen Arbeitsheft-Seiten der 2. Klasse.
 
 | Spiel              | Was wird geübt?                                    | Wie es schwerer wird |
 | ------------------ | -------------------------------------------------- | -------------------- |
+| Zähl mit Momo      | Zählen (Vorschule): jedes Ding einmal antippen, Momo zählt mit und das Ding bekommt seine Zahl; zweimal antippen zählt nicht. Dann: „Wie viele sind es?“ Hilfe: Momo zählt alle Dinge, sie leuchten nacheinander auf | bis 4, bis 6, bis 8 mit Momo → bis 6 und bis 10 leise mitzählen (nur ein Häkchen) → bis 10 mit 4 Karten |
+| Auf einen Blick    | Mengen ohne Abzählen erkennen (Vorschule): Punkte erscheinen kurz und verschwinden unter einer Wolke; „👀 Nochmal zeigen“ holt sie zurück. Hilfe: länger zeigen, dann zählt Momo die Punkte | Würfel bis 3 → bis 5 → bis 6 (nur Ziffern) → Fünferreihe → durcheinander bis 5 → Fünferreihe bis 8 |
 | Wie viele?         | Mengen erfassen: Zehner- und Zwanzigerfeld, zwei Würfel, Strichliste, durcheinander liegende Dinge | bis 10 → bis 20 → Würfel → Strichliste bis 20 → durcheinander → Strichliste bis 50 → „Wie viele fehlen bis 20?“ |
 | Mehr oder weniger? | Zwei Mengen vergleichen: mehr, weniger, gleich viele, wie viele mehr | bis 10 → bis 20, mit „gleich viele“, Falle „groß heißt nicht viel“ (wenige große Dinge gegen viele kleine), Unterschied bestimmen |
 | Mengen-Kreise      | Dinge nach zwei Merkmalen sortieren (Mengendiagramm mit Schnittmenge): rot/Obst, kann fliegen/Tier, im Wasser/Tier | ein Kreis (drin oder draußen) → zwei Kreise → auch die Mitte → andere Merkmale → zählen: „Wie viele sind im Kreis?“, „nur im Kreis“, „in beiden“, „in keinem“ |
@@ -86,6 +101,12 @@ Die Aufgaben orientieren sich an typischen Arbeitsheft-Seiten der 2. Klasse.
 Bei den Mengen-Kreisen tragen die Kreise ein Schild mit Bild (🔴 rot, 🧺 Obst, 🪶 kann fliegen, 🐾 Tier, 💧 im Wasser). Bei der ersten Aufgabe und immer, wenn die Kreise eine neue Regel bekommen, sagt Momo sie mit der Aufgabe an („Blauer Kreis: rot. Oranger Kreis: Obst. Mitte: beides.“), damit auch Kinder, die noch nicht lesen, wissen, worum es geht.
 
 Beim Vergleichen hilft Momo nach dem zweiten Fehler mit Paaren: Die Dinge ohne Partner leuchten auf. Bei den Mengen-Kreisen erscheinen dann die Beschriftungen der Felder („nur rot“, „beide“); beim Zählen leuchten die passenden Felder.
+
+**Oben und unten** (Vorschule)
+
+| Spiel        | Was wird geübt?                                   | Wie es schwerer wird |
+| ------------ | ------------------------------------------------- | -------------------- |
+| Wo ist Momo? | Lagewörter hören: „Momo ist unter dem Stuhl.“ – das passende Bild antippen. Ein falsches Bild beschreibt Momo („Da ist Momo neben dem Stuhl.“), nach dem zweiten Fehler alle Bilder | auf oder unter → auch neben → vor oder hinter → alle → auch in (Kiste, Korb) → 4 Bilder |
 
 **Zehner und Einer**
 
@@ -237,9 +258,9 @@ Momo ist ein kleines Haustier, um das sich das Kind kümmert:
 „Für Erwachsene“ unten auf der Seite ist in vier Reiter geteilt:
 
 - **Überblick:** die Klasse (den Einstieg) wählen, den Lernstand öffnen und das Wichtigste zum Spiel. Klassen ohne Spiele wären ausgegraut (zurzeit haben alle vier Klassen Spiele). Beim Wechsel rücken Spiele, die noch unter dem Einstieg der neuen Klasse stehen, auf diesen Einstieg vor; höhere Stufen bleiben erhalten.
-- **Stufen:** die Stufe jedes Spiels von Hand setzen, falls die automatische Stufe nicht passt. Hinter jeder Stufe steht ihre Klasse („Kl. 2“). Die Spiele sind nach Fach (aufklappbar) und Bereich gruppiert.
-- **Vorlesen:** Sprachausgabe ganz ein- und ausschalten, deutsche und englische Stimme, Tempo, automatisches Vorlesen, „Nur das Wichtigste vorlesen“, Kleinbuchstaben und die Laute zum Probehören.
-- **Daten:** Datenschutz, „Fortschritt zurücksetzen“ und ein kurzes Impressum (privates, nicht kommerzielles Projekt, keine Datenhaltung).
+- **Stufen:** die Stufe jedes Spiels von Hand setzen, falls die automatische Stufe nicht passt. Hinter jeder Stufe steht ihre Klasse („Kl. 2“, „Vorschule“). Die Spiele sind nach Fach (aufklappbar) und Bereich gruppiert.
+- **Vorlesen:** (in der Vorschule liest Momo immer vor, die Schalter gelten ab der 1. Klasse) Sprachausgabe ganz ein- und ausschalten, deutsche und englische Stimme, Tempo, automatisches Vorlesen, „Nur das Wichtigste vorlesen“, Kleinbuchstaben und die Laute zum Probehören.
+- **Daten:** Datenschutz, „Fortschritt zurücksetzen“ (löscht alles außer den Vorlese- und Anzeige-Einstellungen; danach fragt Momo wieder nach der Klasse) und ein kurzes Impressum (privates, nicht kommerzielles Projekt, keine Datenhaltung).
 
 Nach etwa fünf Minuten Spielzeit schlägt Momo eine Pause vor.
 

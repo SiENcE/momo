@@ -4,15 +4,35 @@ const path = require("node:path");
 const C = require("../core.js");
 const appUrl = pathToFileURL(path.resolve(__dirname, "../index.html")).href;
 // Home → subject → category: the games of a category are listed in the menu.
+// Preschool: no categories, and the first tap on a card only says its name
+// (that speech is cleared, so tests count only what the game says).
+const inPreschool = (page) =>
+  page.evaluate((id) => JSON.parse(localStorage.getItem("woerterwiese.v1") || "{}").settings?.grade === id, C.PRESCHOOL);
 async function showGames(page, id) {
   const category = C.categoryOf(id);
   await page.locator(".brand").click();
-  await page.locator(`[data-subject="${category.subject}"]`).click();
+  const subject = page.locator(`[data-subject="${category.subject}"]`);
+  if (await inPreschool(page)) {
+    await subject.click();
+    await subject.click();
+    return;
+  }
+  await subject.click();
   await page.locator(`[data-category="${category.id}"]`).click();
 }
 async function openGame(page, id) {
   await showGames(page, id);
-  await page.locator(`.activity-card[data-activity="${id}"]`).click();
+  const card = page.locator(`.activity-card[data-activity="${id}"]`);
+  if (await inPreschool(page)) {
+    const title = C.ACTIVITIES.find((x) => x.id === id).title;
+    await card.click();
+    await expect.poll(() => page.evaluate((title) => speechSynthesis.spoken.includes(title), title)).toBe(true);
+    await page.evaluate(() => {
+      speechSynthesis.spoken.length = 0;
+      speechSynthesis.english.length = 0;
+    });
+  }
+  await card.click();
 }
 
 async function load(page, saved = {}, autoSpeak = true) {
@@ -201,9 +221,11 @@ for (const activity of C.ACTIVITIES) {
   test(`instruction is read before content: ${activity.id}`, async ({
     page,
   }) => {
-    // Games that start in grade 3 show from grade 3 on.
-    const grade = Math.min(...Object.keys(activity.grades).map(Number));
-    await load(page, grade > 2 ? { settings: { autoSpeak: true, grade } } : {});
+    // Games that start in grade 3 show from grade 3 on, rhymes from grade 1;
+    // games only for preschool are opened in preschool.
+    const school = Object.keys(activity.grades).map(Number).filter((x) => x > 0);
+    const grade = school.length ? Math.min(...school) : C.PRESCHOOL;
+    await load(page, C.inGrade(activity.id, 2) ? {} : { settings: { autoSpeak: true, grade } });
     await openGame(page, activity.id);
     const first = await page.evaluate(() => window.WieseDebug.question);
     // "type" plays its content as a sound file instead of the voice; math
@@ -211,8 +233,8 @@ for (const activity of C.ACTIVITIES) {
     // English games hand their words to the English voice.
     const content = [first.speech]
       .flat()
-      .filter((part) => typeof part === "string" || part?.en)
-      .map((part) => part.en ?? part);
+      .filter((part) => typeof part === "string" || part?.en || part?.de)
+      .map((part) => part.en ?? part.de ?? part);
     const withContent = content.length > 0;
     await expect
       .poll(() => page.evaluate(() => speechSynthesis.spoken.length))
@@ -923,4 +945,102 @@ test("el, en oder er: Momo claps the word, never says an ending or a misspelling
     for (const card of [...wrongCards, "el", "en", "er"])
       expect(text.split(/[^\p{L}]+/u)).not.toContain(card);
   }
+});
+
+test("preschool: Momo always reads, briefly after the first task and fully after a mistake", async ({ page }) => {
+  // The adult switches are off, but a preschool child cannot read.
+  await load(page, { settings: { grade: C.PRESCHOOL, speech: false, autoSpeak: false } });
+  const spoken = () => page.evaluate(() => speechSynthesis.spoken);
+  const said = (text) => page.evaluate((text) => speechSynthesis.spoken.filter((x) => x === text).length, text);
+  const question = () => page.evaluate(() => window.WieseDebug.question);
+  await expect(page.locator("body")).not.toHaveClass(/speech-off/);
+  await expect(page.locator("#home-grid-title")).toContainText("Vorschule");
+  await expect(page.locator("[data-subject]")).toHaveCount(2);
+  // The first tap on a card says its name, the second opens it.
+  await page.locator('[data-subject="deutsch"]').click();
+  await expect(page.locator('[data-subject="deutsch"]')).toHaveClass(/armed/);
+  await expect.poll(spoken).toContain("Deutsch");
+  await expect.poll(spoken).toContain("Tippe noch einmal, dann geht es los.");
+  await page.locator('[data-subject="deutsch"]').click();
+  await expect(page.locator("#menu-view")).toBeVisible();
+  // No categories: the games are listed right away.
+  await expect(page.locator("#menu-grid [data-category]")).toHaveCount(0);
+  await page.locator('.activity-card[data-activity="rhyme"]').click();
+  await expect.poll(spoken).toContain("Reime finden");
+  expect(await said("Tippe noch einmal, dann geht es los.")).toBe(1);
+  await expect(page.locator("#game-view")).toBeHidden();
+  await page.locator('.activity-card[data-activity="rhyme"]').click();
+  await expect(page.locator("#game-view")).toBeVisible();
+  // First task: instruction, question and every picture by name.
+  const instruction = "Hör gut zu! Wörter reimen sich, wenn sie am Ende gleich klingen. Wie Kanne und Tanne.";
+  const q = await question();
+  await expect.poll(() => said(instruction)).toBe(1);
+  await expect.poll(spoken).toContain(`Was reimt sich auf ${q.word}?`);
+  for (const word of q.choices) await expect.poll(spoken).toContain(`${word}?`);
+  await page.locator(`#task-area [data-answer="${q.answer}"]`).click();
+  // Second task: only the question and the pictures.
+  await expect.poll(async () => (await question()).word).not.toBe(q.word);
+  const second = await question();
+  await expect.poll(spoken).toContain(`Was reimt sich auf ${second.word}?`);
+  expect(await said(instruction)).toBe(1);
+  // A mistake brings the whole explanation back …
+  const wrongWord = second.choices.find((x) => x !== second.answer);
+  await page.locator(`#task-area [data-answer="${wrongWord}"]`).click();
+  await expect.poll(() => said(instruction)).toBe(2);
+  await expect.poll(spoken).toContain(`${second.word} und ${wrongWord}: Das reimt sich nicht.`);
+  // … and the task after it is read in full too.
+  await page.locator(`#task-area [data-answer="${second.answer}"]`).click();
+  await expect.poll(async () => (await question()).word, { timeout: 8000 }).not.toBe(second.word);
+  await expect.poll(() => said(instruction)).toBe(3);
+  // Adults see why the switches do not apply.
+  await page.locator("#parents-button").click();
+  await page.locator("#tab-speech").click();
+  await expect(page.locator("#preschool-speech")).toBeVisible();
+});
+
+test("preschool games: Momo counts along, dots hide, Momo's place is named, claps are clapped", async ({ page }) => {
+  await load(page, { settings: { grade: C.PRESCHOOL }, levels: { tapcount: 0, glance: 0, where: 1, clap: 2 } });
+  const spoken = () => page.evaluate(() => speechSynthesis.spoken);
+  const question = () => page.evaluate(() => window.WieseDebug.question);
+  // Zähl mit Momo: each tap is counted aloud, a second tap only reminds.
+  await openGame(page, "tapcount");
+  let q = await question();
+  await expect(page.locator("#count-cards")).toBeHidden();
+  await page.locator('[data-thing="0"]').click();
+  await expect.poll(spoken).toContain("Eins");
+  await expect(page.locator('[data-thing="0"] .tap-mark')).toHaveText("1");
+  await page.locator('[data-thing="0"]').click();
+  await expect.poll(spoken).toContain("Das hast du schon gezählt.");
+  for (let i = 1; i < q.number; i++) await page.locator(`[data-thing="${i}"]`).click();
+  await expect(page.locator("#count-cards")).toBeVisible();
+  await expect.poll(spoken).toContain(q.speech);
+  // Two wrong numbers: Momo counts every thing while it lights up.
+  for (const wrongCount of q.choices.filter((x) => x !== q.answer))
+    await page.locator(`#task-area [data-answer="${wrongCount}"]`).click();
+  await expect.poll(spoken).toContain("Zähl mit Momo:");
+  await page.locator(`#task-area [data-answer="${q.answer}"]`).click({ force: true });
+  await expect(page.locator("#feedback")).toHaveClass(/correct/);
+  // Auf einen Blick: the dots hide under a cloud and come back on request.
+  await openGame(page, "glance");
+  q = await question();
+  await expect(page.locator("#glance")).not.toHaveClass(/covered/);
+  await expect(page.locator("#glance")).toHaveClass(/covered/, { timeout: q.flash + 2000 });
+  await page.locator("#glance-again").click();
+  await expect(page.locator("#glance")).not.toHaveClass(/covered/);
+  await page.locator(`#task-area [data-answer="${q.answer}"]`).click();
+  await expect(page.locator("#feedback")).toHaveClass(/correct/);
+  // Wo ist Momo? The sentence is said; a wrong picture is described.
+  await openGame(page, "where");
+  q = await question();
+  await expect.poll(spoken).toContain(`Momo ist ${q.answer} ${q.at}.`);
+  const other = q.choices.find((x) => x !== q.answer);
+  await page.locator(`#task-area [data-answer="${other}"]`).click();
+  await expect.poll(spoken).toContain(`Da ist Momo ${other} ${q.at}.`);
+  // Klatsch mit! The cards are claps; help claps the word syllable by syllable.
+  await openGame(page, "clap");
+  q = await question();
+  await expect(page.locator(".clap-card").first()).toHaveAttribute("aria-label", /klatschen/);
+  await page.locator(`#task-area [data-answer="${q.choices.find((x) => x !== q.answer)}"]`).click();
+  await expect.poll(spoken).toContain("Klatsch mit Momo:");
+  for (const syllable of q.syllables) await expect.poll(spoken).toContain(syllable);
 });

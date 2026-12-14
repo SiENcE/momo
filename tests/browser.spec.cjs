@@ -4,15 +4,26 @@ const path = require("node:path");
 const C = require("../core.js");
 const appUrl = pathToFileURL(path.resolve(__dirname, "../index.html")).href;
 // Home → subject → category: the games of a category are listed in the menu.
+// Preschool: no categories, and the first tap on a card only says its name.
+const inPreschool = (page) =>
+  page.evaluate((id) => JSON.parse(localStorage.getItem("woerterwiese.v1") || "{}").settings?.grade === id, C.PRESCHOOL);
 async function showGames(page, id) {
   const category = C.categoryOf(id);
   await page.locator(".brand").click();
-  await page.locator(`[data-subject="${category.subject}"]`).click();
+  const subject = page.locator(`[data-subject="${category.subject}"]`);
+  if (await inPreschool(page)) {
+    await subject.click();
+    await subject.click();
+    return;
+  }
+  await subject.click();
   await page.locator(`[data-category="${category.id}"]`).click();
 }
 async function openGame(page, id) {
   await showGames(page, id);
-  await page.locator(`.activity-card[data-activity="${id}"]`).click();
+  const card = page.locator(`.activity-card[data-activity="${id}"]`);
+  if (await inPreschool(page)) await card.click();
+  await card.click();
 }
 
 // The adult area has tabs; the level list is grouped by subject.
@@ -53,8 +64,13 @@ const question = (page) => page.evaluate(() => window.WieseDebug.question);
 const task = (page, letter) =>
   page.locator(`#task-area [data-answer="${letter}"]`);
 
+// Zähl mit Momo: every thing is tapped once before the number cards appear.
+async function countAll(page, q) {
+  for (let i = 0; i < q.number; i++) await page.locator(`[data-thing="${i}"]`).click();
+}
 async function solve(page) {
   const q = await question(page);
+  if (q.mode === "tapcount") await countAll(page, q);
   if (q.mode === "order")
     for (const letter of q.answer) await task(page, letter).click();
   else if (q.mode === "sort")
@@ -95,6 +111,7 @@ async function wrong(page) {
   if (together(q.mode)) return page.locator("#echo-retry").click();
   // The start never equals the target, so checking right away is wrong.
   if (q.mode === "build" || q.mode === "lay" || q.start) return page.locator("#build-done").click();
+  if (q.mode === "tapcount" && (await page.locator("#count-cards").isHidden())) await countAll(page, q);
   const options =
     q.keys ||
     q.cards ||
@@ -139,9 +156,12 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator("[data-subject]").first()).toBeVisible();
 });
 
-// Lowest grade of a game; games of grade 3 only show from grade 3 on.
-const firstGrade = (mode) =>
-  Math.min(...Object.keys(C.ACTIVITIES.find((x) => x.id === mode).grades).map(Number));
+// Lowest school grade of a game (games of grade 3 only show from grade 3 on);
+// games only for preschool are opened in preschool.
+function firstGrade(mode) {
+  const school = Object.keys(C.ACTIVITIES.find((x) => x.id === mode).grades).map(Number).filter((x) => x > 0);
+  return school.length ? Math.min(...school) : C.PRESCHOOL;
+}
 async function seedGrade(page, grade, levels = undefined) {
   await page.evaluate(
     ({ grade, levels }) =>
@@ -158,7 +178,7 @@ for (const activity of C.ACTIVITIES) {
   }) => {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    if (firstGrade(activity.id) > 2) await seedGrade(page, firstGrade(activity.id));
+    if (!C.inGrade(activity.id, 2)) await seedGrade(page, firstGrade(activity.id));
     await openGame(page, activity.id);
     for (let i = 0; i < 3; i++) {
       await expect(page.locator("#game-level")).toHaveText(`Stufe ${i + 1}`);
@@ -211,7 +231,7 @@ test("nothing gives the solution away by default", async ({ page }) => {
   let grade = null;
   for (const mode of [...modes.filter((x) => C.inGrade(x, 2)), ...modes.filter((x) => !C.inGrade(x, 2))]) {
     if (grade === null || !C.inGrade(mode, grade)) {
-      grade = C.inGrade(mode, 2) ? 2 : 3;
+      grade = C.inGrade(mode, 2) ? 2 : C.inGrade(mode, 3) ? 3 : C.PRESCHOOL;
       await seedGrade(page, grade, {});
       await voices();
     }
@@ -379,6 +399,10 @@ test("adults can override levels, show lowercase and reset everything", async ({
   );
   expect(stored.levels.order).toBe(0);
   expect(stored.settings.lowercase).toBe(true);
+  // A fresh start: Momo asks for the grade again.
+  expect(stored.settings.grade).toBe(0);
+  await expect(page.locator("#home-grid-title")).toHaveText("In welche Klasse gehst du?");
+  await expect(page.locator("[data-grade]")).toHaveCount(C.availableGrades().length);
 });
 
 test("parents see a continuous report of progress, strengths and weaknesses", async ({
@@ -930,6 +954,8 @@ test("tenses: past forms with an example as help, tense names on the cards", asy
   await expect(page.locator("#tense-help")).toBeVisible();
   await solve(page);
   await expect(page.locator(".merk-gap")).toHaveText(q.answer);
+  // Saving is async: wait until it is done before the save is replaced.
+  await expect(page.locator("#feedback")).toHaveClass(/correct/);
   await seedGrade(page, 4, { tense: 5 });
   await openGame(page, "tense");
   q = await question(page);
