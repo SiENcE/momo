@@ -5,9 +5,10 @@
  * come weather and seasons, visitors for the album, the kitchen, hide and
  * seek, picking carrots and tricks.
  *
- * Everything fits on one screen without scrolling: Momo's scene, one panel
- * and the dock with his places (PLACES). Momo is always in sight; the panel
- * shows what there is to do at the place he is at.
+ * Everything fits on one screen without scrolling. One picture (.garden-land)
+ * fills it: Momo has the scene, and the things of the place he is at (PLACES)
+ * stand in the same picture – beds and toys on the grass, food and clothes on
+ * the shelves of a cupboard. The dock leads to his places.
  */
 (function () {
   "use strict";
@@ -214,12 +215,14 @@
           <button class="icon-button garden-gift" id="garden-gift" aria-label="Was kommt als Nächstes?" aria-controls="garden-next" aria-expanded="false">✨</button>
           <span class="star-counter" title="Deine Sterne"><span aria-hidden="true">⭐</span> <span id="garden-stars">0</span><span class="sr-only"> Sterne</span></span>
         </div>
+        <div class="garden-land" aria-hidden="true">
+          <div class="garden-sky"><span class="garden-sun"></span><span class="living-cloud cloud-a">☁</span><span class="living-cloud cloud-b">☁</span></div>
+          <div class="garden-ridge"></div><div class="garden-meadow"></div>
+          <div class="garden-weather" id="garden-weather"></div>
+        </div>
         <div class="garden-scene" id="garden-scene" role="group" aria-label="Bei Momo">
-          <div class="garden-sky" aria-hidden="true"><span class="garden-sun"></span><span class="living-cloud cloud-a">☁</span><span class="living-cloud cloud-b">☁</span></div>
-          <div class="garden-ridge" aria-hidden="true"></div><div class="garden-meadow" aria-hidden="true"></div>
           <div class="place-things" id="place-things" aria-hidden="true"></div>
           <div id="garden-decor"></div>
-          <div class="garden-weather" id="garden-weather" aria-hidden="true"></div>
           <button id="garden-visitor" class="garden-visitor" hidden><span aria-hidden="true"></span></button>
           <div class="garden-game" id="garden-game" hidden></div>
           <div class="pet-bubble" id="pet-bubble"><span id="pet-says"></span><span id="garden-status-text" role="status" aria-live="polite"></span></div>
@@ -489,6 +492,9 @@
     renderDiscover(state, now);
     if (selectedBed !== null) renderSeeds(state);
   }
+  // Free places up to the end of a shelf, so that its board runs through.
+  const shelfRest = (count, columns) =>
+    '<span class="tile shelf-rest" aria-hidden="true"></span>'.repeat((columns - (count % columns)) % columns);
   function renderFood(state) {
     const items = C.FOODS.filter((crop) => state.food[crop.id] > 0);
     // Rebuilding only on change keeps the buttons stable under a dragging finger.
@@ -503,7 +509,7 @@
             (crop) =>
               `<button class="tile food-button" data-food="${crop.id}" aria-label="Momo ${crop.name} geben, ${state.food[crop.id]} übrig"><span class="tile-icon" aria-hidden="true">${crop.icon}</span><b>${state.food[crop.id]}</b></button>`,
           )
-          .join("")
+          .join("") + shelfRest(items.length, 4)
       : `<p class="food-empty">Noch kein Futter. Pflanze etwas an! 🌱</p>`;
     if (focused) $(`[data-food="${focused}"]`)?.focus({ preventScroll: true });
   }
@@ -535,7 +541,10 @@
         look = plot.phase;
       }
       button.dataset.state = look;
-      button.querySelector(".bed-plant").textContent = icon;
+      const plant = button.querySelector(".bed-plant");
+      plant.textContent = icon;
+      // A planted bed is full: the same plant stands on both sides too (CSS).
+      plant.dataset.row = !locked && crop ? icon : "";
       button.querySelector(".bed-label").textContent = label;
       button.querySelector(".bed-progress span").style.width =
         `${Math.round(C.plotProgress(plot, now) * 100)}%`;
@@ -926,7 +935,7 @@
     sky.innerHTML =
       (drop ? Array.from({ length: 12 }, (_, i) => `<span class="weather-drop" style="left:${(i * 8.3 + 3) % 100}%;top:${(i * 29) % 70}%;animation-delay:${(i * 0.37) % 2}s">${drop}</span>`).join("") : "") +
       (on && C.daytimeAt(now) === "night" ? '<span class="garden-moon">🌙</span>' : "") +
-      (on ? `<span class="season-mark" style="left:6%;top:78%">${SEASON_DECOR[C.seasonAt(now)]}</span><span class="season-mark" style="left:92%;top:88%">${SEASON_DECOR[C.seasonAt(now)]}</span>` : "");
+      (on ? `<span class="season-mark" style="left:5%">${SEASON_DECOR[C.seasonAt(now)]}</span><span class="season-mark" style="left:94%">${SEASON_DECOR[C.seasonAt(now)]}</span>` : "");
   }
   // Rain waters dry beds by itself.
   function letItRain(state, now) {
@@ -1035,7 +1044,7 @@
             (crop) =>
               `<button class="tile food-button" data-cook="${crop.id}" ${left(crop.id) <= 0 || pot.length >= 3 ? "disabled" : ""} aria-label="${crop.name} in den Topf, ${left(crop.id)} übrig"><span class="tile-icon" aria-hidden="true">${crop.icon}</span><b>${left(crop.id)}</b></button>`,
           )
-          .join("")
+          .join("") + shelfRest(crops.length, 5)
       : '<p class="food-empty">Ernte erst etwas, dann kannst du kochen. 🌱</p>';
     $("#cook").disabled = pot.length < 2;
     $("#empty-pot").disabled = !pot.length;
@@ -1115,7 +1124,7 @@
     list.innerHTML = items
       .map(
         ([kind, id, icon, name]) =>
-          `<button class="tile fun-button" data-${kind}="${id}" ${game ? "disabled" : ""}><span class="tile-icon" aria-hidden="true">${icon}</span>${name}</button>`,
+          `<button class="tile fun-button" data-${kind}="${id}" ${game ? "disabled" : ""}><span class="tile-icon" aria-hidden="true">${icon}</span><span class="tile-sign">${name}</span></button>`,
       )
       .join("");
   }
