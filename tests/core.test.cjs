@@ -2266,3 +2266,21 @@ test("every crop has its accusative and dative form for Momo's wishes", () => {
   for (const crop of C.CROPS)
     assert.equal(crop.dative, crop.one.replace(/^eine /, "einer ").replace(/^einen /, "einem "), crop.id);
 });
+
+test("garden tips are said a few times only; the count survives storage", () => {
+  const state = C.defaultState();
+  for (const [id, text] of Object.entries(C.GARDEN_TIPS)) {
+    assert.ok(text.length <= 60, `${id} is short`);
+    assert.ok(!/\d|⭐/u.test(text), `${id} can be spoken`);
+    for (let i = 0; i < C.TIP_TIMES; i++) {
+      assert.ok(C.tipOpen(state, id), id);
+      C.markTold(state, id);
+    }
+    assert.ok(!C.tipOpen(state, id), id);
+    C.markTold(state, id);
+    assert.equal(state.told[id], C.TIP_TIMES);
+  }
+  assert.deepEqual(C.sanitizeState(JSON.parse(JSON.stringify(state))).told, state.told);
+  assert.deepEqual(C.sanitizeState({ version: 2, told: { seeds: 99, water: -1, wait: "x", other: 1 } }).told, { seeds: C.TIP_TIMES });
+  assert.deepEqual(C.sanitizeState({ version: 2 }).told, {});
+});

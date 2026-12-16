@@ -741,17 +741,16 @@ test("Momo's wish: the wished food makes him extra happy", async ({ page }) => {
   expect(Math.round(state.pet.joy)).toBe(40 + C.CROPS[0].joy + 15);
 });
 
-test("treasure chest: buying needs two taps; Momo wears it; the ball cheers him up", async ({
+test("treasure chest: one tap buys; Momo wears it; the ball cheers him up", async ({
   page,
 }) => {
   await load(page, { stars: 40, totalStars: 40, pet: { full: 50, joy: 40, updatedAt: 0 } });
   await garden(page);
   await goTo(page, "room");
-  await page.locator('[data-item="cap"]').click();
-  await expect(page.locator("#garden-status-text")).toContainText("noch einmal");
-  await expect(page.locator("#total-stars")).toHaveText("40");
-  await page.locator('[data-item="cap"]').click();
+  // A double tap buys once and does not take the cap off again.
+  await page.locator('[data-item="cap"]').dblclick();
   await expect(page.locator("#total-stars")).toHaveText("10");
+  await expect(page.locator("#garden-status-text")).toContainText("Gekauft");
   await expect(page.locator('[data-item="cap"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#garden-momo-art .wear-head")).toHaveText("🧢");
   // Momo wears it on the home screen too.
@@ -989,7 +988,6 @@ test("garden: places open with discoveries, dots show what waits, a visit starts
   await expect(dock("garden")).toHaveClass(/todo/);
   // With the ball the meadow opens.
   await page.locator('[data-item="ball"]').click();
-  await page.locator('[data-item="ball"]').click();
   await expect(dock("meadow")).toBeVisible();
   await goTo(page, "meadow");
   await expect(page.locator("#garden-ball")).toBeVisible();
@@ -1017,6 +1015,52 @@ test("garden: the bubble says what happened, then again what Momo needs; leaving
   await goTo(page, "room");
   await expect(page.locator("#garden-game")).toBeHidden();
   await expect(page.locator("#garden-momo")).toBeVisible();
+});
+
+test("garden: Momo says how things work, twice at most, and a tap always acts at once", async ({ page }) => {
+  // The adult switches are off, but a preschool child cannot read.
+  await load(page, {
+    stars: 100,
+    totalStars: 20,
+    pet: { full: 60, joy: 60, updatedAt: Date.now() },
+    food: { carrot: 5 },
+    settings: { grade: C.PRESCHOOL, speech: false, autoSpeak: false },
+  });
+  const said = (id) =>
+    page.evaluate((text) => speechSynthesis.spoken.filter((x) => x === text).length, C.GARDEN_TIPS[id]);
+  const told = async (id) => (await stored(page)).told?.[id] || 0;
+  for (const visit of [1, 2, 3]) {
+    const times = Math.min(visit, C.TIP_TIMES);
+    await garden(page);
+    // The first tap opens the seeds, while Momo says what to do.
+    await bed(page, 0).click();
+    await expect(page.locator("#seed-picker")).toBeVisible();
+    await expect.poll(() => said("seeds")).toBe(times);
+    await page.locator("#close-seeds").click();
+    await goTo(page, "kitchen");
+    await expect.poll(() => said("kitchen")).toBe(times);
+    await expect.poll(() => told("kitchen")).toBe(times);
+    // Once per visit; what just happened is never read.
+    await goTo(page, "garden");
+    await goTo(page, "kitchen");
+    await page.locator('[data-food="carrot"]').click();
+    await expect.poll(async () => (await stored(page)).food.carrot).toBe(5 - visit);
+    await goTo(page, "room");
+    await expect.poll(() => said("chest")).toBe(times);
+    expect(await said("kitchen")).toBe(times);
+    await page.locator("#leave-garden").click();
+  }
+  const spoken = await page.evaluate(() => speechSynthesis.spoken);
+  expect(spoken.filter((x) => !Object.values(C.GARDEN_TIPS).includes(x))).toEqual([]);
+});
+test("garden: without automatic reading Momo stays silent and keeps his tips", async ({ page }) => {
+  await load(page, { stars: 10, totalStars: 10 }, false);
+  await garden(page);
+  await goTo(page, "room");
+  await goTo(page, "kitchen");
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => speechSynthesis.spoken)).toEqual([]);
+  expect((await stored(page)).told || {}).toEqual({});
 });
 
 test("brief speech: the instruction only when new or after a mistake, no announcements", async ({ page }) => {
