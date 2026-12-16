@@ -89,6 +89,11 @@ async function load(page, saved = {}, autoSpeak = true) {
 }
 const garden = (page) =>
   page.locator('.nav-button[data-view="garden"]').click();
+// Momo's places (dock) and their sides (tabs in the kitchen and his room).
+const goTo = async (page, place, side) => {
+  await page.locator(`.dock-button[data-place="${place}"]`).click();
+  if (side) await page.locator(`[data-side="${side}"]`).click();
+};
 const bed = (page, index) => page.locator(`[data-bed="${index}"]`);
 const stored = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem("woerterwiese.v1")));
@@ -106,7 +111,9 @@ test("plant with stars, water twice, harvest and feed Momo", async ({
   await expect(page.locator("#garden-alert")).toBeVisible();
   await garden(page);
   await expect(page.locator("#pet-bubble")).toContainText("Hunger");
-  await expect(page.locator(".food-empty")).toBeVisible();
+  await goTo(page, "kitchen");
+  await expect(page.locator("#food-list .food-empty")).toBeVisible();
+  await goTo(page, "garden");
   await bed(page, 0).click();
   await expect(page.locator("#seed-picker")).toBeVisible();
   await expect(page.locator("[data-seed]")).toHaveCount(1);
@@ -130,6 +137,7 @@ test("plant with stars, water twice, harvest and feed Momo", async ({
   await expect(bed(page, 0)).toHaveAttribute("data-state", "ripe");
   await bed(page, 0).click();
   await expect(bed(page, 0)).toHaveAttribute("data-state", "empty");
+  await goTo(page, "kitchen");
   await expect(page.locator('[data-food="carrot"]')).toContainText("2");
   await page.locator('[data-food="carrot"]').click();
   await expect(page.locator("#garden-status-text")).toContainText("Mampf");
@@ -164,6 +172,9 @@ test("seeds cost stars; locked beds and seeds unlock with progress", async ({
   await expect(bed(page, 1)).toHaveAttribute("data-state", "empty");
   await page.locator("#close-seeds").click();
   await expect(page.locator("#seed-picker")).toBeHidden();
+  await expect(page.locator("#next-unlock")).toBeHidden();
+  await page.locator("#garden-gift").click();
+  await expect(page.locator("#next-unlock")).toBeVisible();
   await expect(page.locator("#next-unlock")).toContainText("Salat");
 
   await page.evaluate(() =>
@@ -194,6 +205,7 @@ test("cuddling Momo cheers him up a little; a full Momo refuses food", async ({
   await expect(page.locator("#pet-bubble")).toContainText("langweilig");
   await page.locator("#garden-momo").click();
   await expect(page.locator("#garden-status-text")).toContainText("kuschelt");
+  await goTo(page, "kitchen");
   await page.locator('[data-food="strawberry"]').click();
   await expect(page.locator("#garden-status-text")).toContainText("pappsatt");
   const state = await stored(page);
@@ -695,6 +707,7 @@ test("English without an English voice: a reading aid for adults instead", async
 test("drag food to Momo: he eats it; dropped elsewhere nothing happens", async ({ page }) => {
   await load(page, { food: { strawberry: 2 }, totalStars: 30, pet: { full: 30, joy: 30, updatedAt: 0 } });
   await garden(page);
+  await goTo(page, "kitchen");
   const drag = async (to) => {
     const food = await page.locator('[data-food="strawberry"]').boundingBox();
     await page.mouse.move(food.x + food.width / 2, food.y + food.height / 2);
@@ -720,6 +733,7 @@ test("Momo's wish: the wished food makes him extra happy", async ({ page }) => {
   // With only carrots unlocked, Momo wishes for a carrot.
   await expect(page.locator("#momo-wish")).toBeVisible();
   await expect(page.locator("#momo-wish")).toHaveText("🥕");
+  await goTo(page, "kitchen");
   await page.locator('[data-food="carrot"]').click();
   await expect(page.locator("#garden-status-text")).toContainText("gewünscht");
   await expect(page.locator("#momo-wish")).toBeHidden();
@@ -732,6 +746,7 @@ test("treasure chest: buying needs two taps; Momo wears it; the ball cheers him 
 }) => {
   await load(page, { stars: 40, totalStars: 40, pet: { full: 50, joy: 40, updatedAt: 0 } });
   await garden(page);
+  await goTo(page, "room");
   await page.locator('[data-item="cap"]').click();
   await expect(page.locator("#garden-status-text")).toContainText("noch einmal");
   await expect(page.locator("#total-stars")).toHaveText("40");
@@ -740,9 +755,10 @@ test("treasure chest: buying needs two taps; Momo wears it; the ball cheers him 
   await expect(page.locator('[data-item="cap"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#garden-momo-art .wear-head")).toHaveText("🧢");
   // Momo wears it on the home screen too.
-  await page.locator(".brand").click();
+  await page.locator("#leave-garden").click();
   await expect(page.locator("#home-momo .wear-head")).toHaveText("🧢");
   await garden(page);
+  await goTo(page, "room");
   await page.locator('[data-item="cap"]').click();
   await expect(page.locator("#garden-momo-art .wear-head")).toHaveCount(0);
   // Too expensive: nothing is bought.
@@ -756,6 +772,7 @@ test("treasure chest: buying needs two taps; Momo wears it; the ball cheers him 
   await page.reload();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await garden(page);
+  await goTo(page, "meadow");
   await page.locator("#garden-ball").click();
   await expect(page.locator("#garden-status-text")).toContainText("Ball");
   await expect.poll(async () => Math.round((await stored(page)).pet.joy)).toBe(46);
@@ -815,22 +832,35 @@ test("garden: a visitor comes, a tap puts it into the album", async ({ page }) =
   await load(page, { discover: { stage: 1, day: "" } });
   await garden(page);
   const visitor = C.visitorAt({ ...C.defaultState(), discover: { stage: 1, day: "" } }, time);
-  await expect(page.locator("#album")).toBeVisible();
   await expect(page.locator("#album-count")).toHaveText("0 von 2");
   await expect(page.locator("#garden-visitor")).toBeVisible();
   await page.locator("#garden-visitor").click();
   await expect(page.locator("#garden-status-text")).toContainText(`Neu in deinem Album: ${visitor.name}`);
   await expect(page.locator("#garden-visitor")).toBeHidden();
   await expect(page.locator("#album-count")).toHaveText("1 von 2");
+  await goTo(page, "room", "stickers");
+  await expect(page.locator("#album")).toBeVisible();
   await expect(page.locator(".sticker.seen")).toContainText(visitor.name);
+  // Who is missing is a riddle: Momo tells when the animal likes to come.
+  await page.locator(".sticker:not(.seen)").click();
+  await expect(page.locator("#garden-status-text")).toContainText("Wer fehlt noch?");
   expect((await stored(page)).album[visitor.id]).toBe(1);
 });
 
 test("garden: nothing new before its step; the next step and what it needs are shown", async ({ page }) => {
   await load(page, { totalStars: 3 });
   await garden(page);
-  for (const id of ["#album", "#kitchen", "#fun-panel", "#garden-visitor"])
-    await expect(page.locator(id)).toBeHidden();
+  await expect(page.locator("#garden-visitor")).toBeHidden();
+  await expect(page.locator('.dock-button[data-place="meadow"]')).toBeHidden();
+  // Kitchen and room are there from the start, with one side each: no tabs.
+  await goTo(page, "kitchen");
+  await expect(page.locator("#food-list")).toBeVisible();
+  await expect(page.locator('[data-sides="kitchen"]')).toBeHidden();
+  await goTo(page, "room");
+  await expect(page.locator("#treasure-list")).toBeVisible();
+  await expect(page.locator('[data-sides="room"]')).toBeHidden();
+  await page.locator("#garden-gift").click();
+  await expect(page.locator("#discover-note")).toBeVisible();
   await expect(page.locator("#discover-note")).toContainText(`noch ${C.DISCOVERIES[0].at - 3} ⭐`);
 });
 
@@ -848,6 +878,7 @@ test("garden: rain waters the dry beds once the weather is discovered", async ({
 test("garden: cooking finds a recipe, the dish feeds Momo; a wrong mix keeps the food", async ({ page }) => {
   await load(page, { discover: { stage: stageOf("kitchen"), day: "" }, food: { salad: 1, carrot: 2, apple: 1 } });
   await garden(page);
+  await goTo(page, "kitchen", "cook");
   await expect(page.locator("#kitchen")).toBeVisible();
   await page.locator('[data-cook="carrot"]').click();
   await page.locator('[data-cook="apple"]').click();
@@ -862,6 +893,7 @@ test("garden: cooking finds a recipe, the dish feeds Momo; a wrong mix keeps the
   await page.locator("#cook").click();
   await expect(page.locator("#garden-status-text")).toContainText("Neues Rezept entdeckt: Salat-Schüssel");
   await expect(page.locator(".recipe.known")).toContainText("Salat-Schüssel");
+  // The dish stands ready on the eating side.
   await page.locator('#food-list [data-food="bowl"]').click();
   await expect(page.locator("#garden-status-text")).toContainText("Salat-Schüssel");
   await expect.poll(async () => (await stored(page)).food.bowl).toBeUndefined();
@@ -871,6 +903,7 @@ test("garden: hide and seek and picking carrots", async ({ page }) => {
   await page.clock.install();
   await load(page, { discover: { stage: stageOf("catch"), day: "" } });
   await garden(page);
+  await goTo(page, "meadow");
   await page.locator('[data-fun="hide"]').click();
   await expect(page.locator("#garden-momo")).toBeHidden();
   await expect(page.locator("[data-spot]")).toHaveCount(3);
@@ -889,6 +922,101 @@ test("garden: hide and seek and picking carrots", async ({ page }) => {
   await expect(page.locator("#garden-game")).toBeHidden();
   await expect(page.locator("#garden-status-text")).toContainText("Neuer Rekord");
   await expect.poll(async () => (await stored(page)).play.best).toBeGreaterThanOrEqual(1);
+});
+
+// A save with everything discovered, so every panel is as full as it gets.
+const everything = () => ({
+  stars: 99,
+  totalStars: 500,
+  discover: { stage: C.DISCOVERIES.length, day: "" },
+  food: Object.fromEntries(C.FOODS.map((food) => [food.id, 12])),
+  wardrobe: { owned: C.WARDROBE.map((x) => x.id), worn: ["crown", "glasses", "bow", "scarf"] },
+  play: { found: 1, best: 9, balls: 16 },
+  pet: { full: 10, joy: 50, updatedAt: 0 },
+});
+test("garden: every place fits on one screen, whatever the screen", async ({ page }) => {
+  test.setTimeout(60000);
+  await load(page, everything());
+  await garden(page);
+  const check = (where) =>
+    page
+      .evaluate(() => {
+        const bad = [];
+        const root = document.documentElement;
+        if (root.scrollHeight > innerHeight || root.scrollWidth > innerWidth) bad.push("the page scrolls");
+        const panel = document.querySelector(".place-panel:not([hidden])").getBoundingClientRect();
+        for (const button of document.querySelectorAll("#garden button")) {
+          const box = button.getBoundingClientRect();
+          if (!box.width) continue;
+          const name = button.getAttribute("aria-label") || button.textContent;
+          if (box.width < 43.5 || box.height < 43.5) bad.push(`too small: ${name}`);
+          if (button.closest(".place-panel, .garden-dock, .garden-top") && (box.left < 0 || box.right > innerWidth || box.bottom > innerHeight + 1)) bad.push(`off screen: ${name}`);
+          if (button.closest(".place-panel") && box.bottom > panel.bottom + 1) bad.push(`cut off: ${name}`);
+        }
+        return bad;
+      })
+      .then((bad) => expect(bad, where).toEqual([]));
+  for (const [width, height] of [[320, 568], [390, 844], [740, 360], [568, 320], [768, 1024], [1024, 768], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    for (const [place, sides] of [["garden", [null]], ["kitchen", ["eat", "cook", "book"]], ["meadow", [null]], ["room", ["chest", "stickers"]]])
+      for (const side of sides) {
+        await goTo(page, place, side);
+        await check(`${place} ${side || ""} ${width}x${height}`);
+      }
+    await goTo(page, "garden");
+    await bed(page, 0).click();
+    await check(`seeds ${width}x${height}`);
+    await page.locator("#close-seeds").click();
+  }
+});
+
+test("garden: places open with discoveries, dots show what waits, a visit starts in the garden", async ({ page }) => {
+  await load(page, {
+    stars: 20,
+    totalStars: 20,
+    food: { carrot: 1 },
+    pet: { full: 10, joy: 50, updatedAt: 0 },
+    plots: [{ crop: "carrot", step: 0, phase: "dry", since: 0 }, { crop: null }, { crop: null }],
+  });
+  await garden(page);
+  const dock = (id) => page.locator(`.dock-button[data-place="${id}"]`);
+  await expect(page.locator(".site-header")).toBeHidden();
+  await expect(dock("meadow")).toBeHidden();
+  // Momo is hungry and there is food: the kitchen waits.
+  await expect(dock("kitchen")).toHaveClass(/todo/);
+  await goTo(page, "room");
+  await expect(dock("room")).toHaveAttribute("aria-current", "true");
+  await expect(dock("garden")).toHaveClass(/todo/);
+  // With the ball the meadow opens.
+  await page.locator('[data-item="ball"]').click();
+  await page.locator('[data-item="ball"]').click();
+  await expect(dock("meadow")).toBeVisible();
+  await goTo(page, "meadow");
+  await expect(page.locator("#garden-ball")).toBeVisible();
+  await page.locator("#leave-garden").click();
+  await expect(page.locator("#home-view")).toBeVisible();
+  await expect(page.locator(".site-header")).toBeVisible();
+  await garden(page);
+  await expect(page.locator("#beds")).toBeVisible();
+});
+
+test("garden: the bubble says what happened, then again what Momo needs; leaving a game ends it", async ({ page }) => {
+  await page.clock.install();
+  await load(page, { ...everything(), food: {} });
+  await garden(page);
+  await expect(page.locator("#pet-says")).toContainText("Hunger");
+  await page.locator("#garden-momo").click();
+  await expect(page.locator("#pet-says")).toBeHidden();
+  await expect(page.locator("#garden-status-text")).toContainText("kuschelt");
+  await page.clock.fastForward(8000);
+  await expect(page.locator("#pet-says")).toBeVisible();
+  await expect(page.locator("#garden-status-text")).toHaveText("");
+  await goTo(page, "meadow");
+  await page.locator('[data-fun="hide"]').click();
+  await expect(page.locator("[data-spot]")).toHaveCount(5);
+  await goTo(page, "room");
+  await expect(page.locator("#garden-game")).toBeHidden();
+  await expect(page.locator("#garden-momo")).toBeVisible();
 });
 
 test("brief speech: the instruction only when new or after a mistake, no announcements", async ({ page }) => {
