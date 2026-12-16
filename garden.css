@@ -344,10 +344,6 @@ body.in-garden main {
   border-radius: 99px;
   background: #fffef7;
 }
-.treasure-item.armed {
-  border-color: var(--gold);
-  background: #fff6dc;
-}
 .treasure-item.worn,
 .sticker.seen,
 .recipe.known {
