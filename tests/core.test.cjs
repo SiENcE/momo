@@ -1109,7 +1109,9 @@ test("grades: every game names the first level of each of its grades", () => {
   // end with grade 1 (rhymes from preschool) are too easy for grade 2.
   const third = ["column", "units", "tense", "mix"];
   const easy = C.ACTIVITIES.filter((x) => Math.max(...Object.keys(x.grades).map(Number)) < 2).map((x) => x.id);
-  assert.deepEqual(easy, ["rhyme", "clap", "tapcount", "glance", "where"]);
+  assert.deepEqual([...easy].sort(), ["rhyme", "clap", "tapcount", "glance", "digits", "where", "tenbox", "addup", "pattern", "oddone", "shadow", "quiz", "story"].sort());
+  // The preschool subject disappears with grade 1, like its games.
+  for (const id of [1, 2, 3, 4]) assert.ok(!C.subjectsFor(id).some((x) => x.id === "wissen"), `grade ${id}`);
   assert.ok(C.ACTIVITIES.every((x) => C.inGrade(x.id, 2) !== (third.includes(x.id) || easy.includes(x.id))));
   // Above its highest grade a game is too easy and hidden; English has no
   // levels beyond grade 2 and stays for beginners in grades 3 and 4.
@@ -2025,8 +2027,8 @@ test("preschool: a grade before grade 1 with its own games, never opening school
   const open = C.openGames(state);
   assert.ok(open.includes("rhyme"));
   assert.ok(open.every((id) => C.levelGrade(id, 0) === C.PRESCHOOL), open.join());
-  assert.deepEqual(C.subjectsFor(C.PRESCHOOL, state).map((x) => x.id), ["deutsch", "mathe"]);
-  assert.deepEqual(open, ["rhyme", "clap", "tapcount", "glance", "where"]);
+  assert.deepEqual(C.subjectsFor(C.PRESCHOOL, state).map((x) => x.id), ["deutsch", "mathe", "wissen"]);
+  assert.deepEqual([...open].sort(), ["rhyme", "clap", "tapcount", "glance", "digits", "where", "tenbox", "addup", "pattern", "oddone", "shadow", "quiz", "story"].sort());
   assert.ok(open.includes(C.recommendedGame(state)));
   // Climbing into the grade-1 levels opens no school games: they need reading.
   state.levels.rhyme = C.maxLevel("rhyme");
@@ -2130,4 +2132,137 @@ test("preschool games: claps, counting, dots at a glance and where Momo is", () 
         previous = q;
       }
     }
+});
+
+test("preschool maths: digits to 10, first plus and minus, ten eggs in a carton", () => {
+  const random = seeded(21);
+  const spoken = (q) => [q.speech, q.explain.speech].flat().filter(Boolean).map((part) => part.de ?? part).join(" ");
+  const each = (mode, check) => {
+    for (let level = 0; level <= C.maxLevel(mode); level++) {
+      let previous = null;
+      for (let i = 0; i < 80; i++) {
+        const q = C.makeQuestion(mode, level, previous, random);
+        assert.ok(!/\d/.test(spoken(q)), `numbers are spoken as words: ${spoken(q)}`);
+        assert.ok(q.choices.every((x) => Number(x) >= 1), q.choices.join());
+        check(q, C.LEVELS[mode][level], level);
+        previous = q;
+      }
+    }
+  };
+  each("digits", (q, config) => {
+    assert.equal(q.answer, String(q.number));
+    assert.ok(q.number >= 1 && q.number <= config.max);
+    assert.ok(q.choices.every((x) => Number(x) <= 10));
+    if (!q.row) return;
+    // One gap; the other numbers count on (or back) by one.
+    const full = q.row.map((x, i) => (i === q.gap ? q.number : x));
+    assert.equal(q.row.filter((x) => x === null).length, 1);
+    const step = q.ask === "back" ? -1 : 1;
+    assert.ok(full.every((x, i) => !i || x === full[i - 1] + step), full.join());
+    if (q.ask === "next") assert.equal(q.gap, q.row.length - 1);
+  });
+  each("addup", (q, config) => {
+    assert.equal(q.number, q.op === "+" ? q.a + q.b : q.a - q.b);
+    assert.ok(q.a >= 1 && q.b >= 1 && q.number >= 1);
+    assert.ok(Math.max(q.a, q.number) <= config.max);
+    assert.ok(config.ops.includes(q.op));
+    // The result is not said in the task (it may be one of the numbers given).
+    const last = [q.speech].flat().at(-1);
+    assert.match(last, /^Wie viel/);
+    assert.ok(!/\b(eins|ein) (Äpfel|Fische|Kekse)/.test(spoken(q)));
+  });
+  let swapped = 0;
+  each("tenbox", (q, config, level) => {
+    assert.equal(q.number, q.tens * 10 + q.ones);
+    assert.equal(q.answer, String(q.number));
+    if (config.swap) {
+      assert.notEqual(q.tens, q.ones);
+      assert.ok(q.choices.includes(q.swap), `level ${level}: ${q.choices}`);
+      assert.equal(q.swap, String(q.ones * 10 + q.tens));
+      swapped++;
+    }
+    if (q.ask === "pack") assert.ok(q.number >= 10, "the carton gets full");
+    // The lesson names front and back digit.
+    assert.match(q.explain.speech, /^Vorne die .* Hinten die .* Das ist /);
+  });
+  assert.ok(swapped > 0);
+});
+
+test("preschool logic: patterns repeat, one thing is odd, shadows belong to a picture", () => {
+  const random = seeded(33);
+  const groupsOf = (word) => Object.keys(C.ODD_GROUPS).filter((id) => C.ODD_GROUPS[id].items.some(([, x]) => x === word));
+  for (let level = 0; level < 6; level++) {
+    let previous = null;
+    for (let i = 0; i < 80; i++) {
+      const p = C.makeQuestion("pattern", level, previous, random);
+      const unit = C.LEVELS.pattern[level].units.map((x) => x.length).find((n) => p.words.every((word, k) => k < n || word === p.words[k - n]));
+      assert.ok(unit, p.words.join());
+      assert.ok(p.row.length > unit * 2, "two whole units are shown");
+      assert.ok(p.row.length <= 10);
+      assert.equal(p.words[p.gap], p.answer);
+      if (!C.LEVELS.pattern[level].gap) assert.equal(p.gap, p.row.length - 1);
+      if (level === 0) assert.notDeepEqual([...p.choices].sort(), ["grün", "rot"], "red and green never alone");
+      previous = p;
+      // The tokens are said without the missing one.
+      if (p.speech) assert.equal(p.speech.length, p.row.length - 1);
+    }
+  }
+  for (let level = 0; level < 4; level++)
+    for (let i = 0; i < 80; i++) {
+      const q = C.makeQuestion("oddone", level, null, random);
+      const others = q.choices.filter((x) => x !== q.answer);
+      // The others share a group that the odd one is not in – and only that way round.
+      const shared = groupsOf(others[0]).filter((id) => others.every((x) => groupsOf(x).includes(id)));
+      assert.ok(shared.length, others.join());
+      assert.ok(shared.some((id) => !groupsOf(q.answer).includes(id)), `${q.answer} – ${others}`);
+      assert.match(q.explain.text, new RegExp(`^${q.answer} passt nicht dazu`));
+    }
+  for (const set of C.ODD_FEATURES) {
+    assert.equal(set.items.length, 3);
+    assert.equal(new Set([...set.items, set.odd].map(([icon]) => icon)).size, 4);
+  }
+  for (const pool of [C.SHADOW_THINGS, ...C.SHADOW_SIMILAR]) {
+    assert.ok(pool.length >= 5);
+    assert.equal(new Set(pool.map(([icon]) => icon)).size, pool.length);
+    assert.equal(new Set(pool.map(([, word]) => word)).size, pool.length);
+  }
+});
+
+test("preschool knowledge: one right picture per question, stories in order", () => {
+  const random = seeded(44);
+  const all = Object.values(C.QUIZ).flat();
+  assert.equal(new Set(all.map((x) => x.ask)).size, all.length, "no question twice");
+  for (const item of all) {
+    assert.ok(item.no.length >= 3, item.ask);
+    const cards = [item.yes, ...item.no];
+    assert.equal(new Set(cards.map(([icon]) => icon)).size, cards.length, item.ask);
+    assert.equal(new Set(cards.map(([, word]) => word)).size, cards.length, item.ask);
+    assert.match(item.ask, /\?$/);
+    assert.ok(!/\d/.test(item.say || item.fact), item.ask);
+    assert.ok((item.say || item.fact).length <= 70, "facts stay short");
+  }
+  for (const { steps, tell } of C.STORIES) {
+    assert.ok([3, 4].includes(steps.length));
+    assert.equal(new Set(steps.map(([, word]) => word)).size, steps.length, tell);
+    assert.equal(new Set(steps.map(([icon]) => icon)).size, steps.length, tell);
+  }
+  const animal = C.ANIMAL_SIZES.map(([, word]) => word);
+  for (let level = 0; level <= C.maxLevel("story"); level++) {
+    const config = C.LEVELS.story[level];
+    let previous = null;
+    for (let i = 0; i < 60; i++) {
+      const q = C.makeQuestion("story", level, previous, random);
+      assert.equal(q.order.length, config.count);
+      assert.deepEqual([...q.cards].sort(), [...q.order].sort());
+      assert.notDeepEqual(q.cards, q.order, "the cards never lie in order already");
+      if (q.kind === "animals")
+        assert.ok(q.order.every((x, k) => !k || animal.indexOf(x) > animal.indexOf(q.order[k - 1])));
+      previous = q;
+    }
+  }
+});
+
+test("every crop has its accusative and dative form for Momo's wishes", () => {
+  for (const crop of C.CROPS)
+    assert.equal(crop.dative, crop.one.replace(/^eine /, "einer ").replace(/^einen /, "einem "), crop.id);
 });

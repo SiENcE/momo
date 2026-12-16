@@ -68,16 +68,22 @@ const task = (page, letter) =>
 async function countAll(page, q) {
   for (let i = 0; i < q.number; i++) await page.locator(`[data-thing="${i}"]`).click();
 }
+// Zehner-Karton: ten eggs go into the carton before the number cards appear.
+async function packEggs(page) {
+  for (let i = 0; i < 10; i++) await page.locator(`[data-egg="${i}"]`).click();
+  await expect(page.locator("#count-cards")).toBeVisible();
+}
 async function solve(page) {
   const q = await question(page);
   if (q.mode === "tapcount") await countAll(page, q);
+  if (q.ask === "pack" && (await page.locator("#count-cards").isHidden())) await packEggs(page);
   if (q.mode === "order")
     for (const letter of q.answer) await task(page, letter).click();
   else if (q.mode === "sort")
     for (const value of q.order) await task(page, value).click();
   else if (q.mode === "missing")
     for (const letter of q.answers) await task(page, letter).click();
-  else if (q.mode === "abcwords")
+  else if (q.mode === "abcwords" || q.mode === "story")
     for (const word of q.order) await task(page, word).click();
   else if (q.mode === "capital")
     for (const index of q.answers) await task(page, index).click();
@@ -112,6 +118,7 @@ async function wrong(page) {
   // The start never equals the target, so checking right away is wrong.
   if (q.mode === "build" || q.mode === "lay" || q.start) return page.locator("#build-done").click();
   if (q.mode === "tapcount" && (await page.locator("#count-cards").isHidden())) await countAll(page, q);
+  if (q.ask === "pack" && (await page.locator("#count-cards").isHidden())) await packEggs(page);
   const options =
     q.keys ||
     q.cards ||
@@ -121,7 +128,7 @@ async function wrong(page) {
   const avoid =
     q.mode === "order"
       ? [q.answer[0]]
-      : q.mode === "sort" || q.mode === "abcwords"
+      : ["sort", "abcwords", "story"].includes(q.mode)
         ? [q.order[0]]
         : q.answers || [q.answer];
   for (const candidate of options.filter((x) => !avoid.includes(x)))
@@ -211,7 +218,7 @@ for (const activity of C.ACTIVITIES) {
 test("nothing gives the solution away by default", async ({ page }) => {
   // Opens every game with choices through the menu: grade 2 lists most of
   // them, the games that start in grade 3 come from a grade-3 save.
-  test.setTimeout(90000);
+  test.setTimeout(150000);
   const voices = () =>
     page.evaluate(() => {
       window.speechSynthesis.voices = [
@@ -551,7 +558,7 @@ test("home, garden and every game fit the viewport without horizontal scrolling"
   page,
 }, testInfo) => {
   // Every game is opened through the menu and photographed: this takes a while.
-  test.setTimeout(120000);
+  test.setTimeout(240000);
   const noOverflow = async () =>
     expect(
       await page.evaluate(
@@ -637,7 +644,9 @@ test("home, garden and every game fit the viewport without horizontal scrolling"
     });
     await page.locator("#leave-game").click();
   }
-  for (const subject of C.SUBJECTS) {
+  // The preschool games came last; the school subjects are listed for grade 4.
+  await seedGrade(page, 4, levels);
+  for (const subject of C.subjectsFor(4)) {
     await page.locator(".brand").click();
     await page.locator(`[data-subject="${subject.id}"]`).click();
     await noOverflow();
@@ -756,7 +765,7 @@ test("laying big numbers: ten dots are bundled, an empty column is unbundled", a
 test("menu: subject, then category, then game – and back the same way", async ({
   page,
 }) => {
-  await expect(page.locator("[data-subject]")).toHaveCount(C.SUBJECTS.length);
+  await expect(page.locator("[data-subject]")).toHaveCount(C.subjectsFor(2).length);
   await page.locator('[data-subject="mathe"]').click();
   await expect(page.locator("#menu-title")).toHaveText("Mathe");
   await expect(page.locator("#menu-title")).toBeFocused();

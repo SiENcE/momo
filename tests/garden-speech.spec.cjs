@@ -770,7 +770,7 @@ test("adult area: tabs switch with click and arrow keys", async ({ page }) => {
   await expect(page.locator("#tab-levels")).toBeFocused();
   await expect(page.locator("#panel-levels")).toBeVisible();
   await expect(page.locator("#panel-overview")).toBeHidden();
-  await expect(page.locator(".level-subject")).toHaveCount(C.SUBJECTS.length);
+  await expect(page.locator(".level-subject")).toHaveCount(C.subjectsFor(2).length);
   // Subjects start collapsed, so the list stays short.
   await expect(page.locator('[data-level-for="type"]')).toBeHidden();
   await page.keyboard.press("End");
@@ -955,7 +955,7 @@ test("preschool: Momo always reads, briefly after the first task and fully after
   const question = () => page.evaluate(() => window.WieseDebug.question);
   await expect(page.locator("body")).not.toHaveClass(/speech-off/);
   await expect(page.locator("#home-grid-title")).toContainText("Vorschule");
-  await expect(page.locator("[data-subject]")).toHaveCount(2);
+  await expect(page.locator("[data-subject]")).toHaveCount(3);
   // The first tap on a card says its name, the second opens it.
   await page.locator('[data-subject="deutsch"]').click();
   await expect(page.locator('[data-subject="deutsch"]')).toHaveClass(/armed/);
@@ -1043,4 +1043,98 @@ test("preschool games: Momo counts along, dots hide, Momo's place is named, clap
   await page.locator(`#task-area [data-answer="${q.choices.find((x) => x !== q.answer)}"]`).click();
   await expect.poll(spoken).toContain("Klatsch mit Momo:");
   for (const syllable of q.syllables) await expect.poll(spoken).toContain(syllable);
+});
+
+test("Zehner-Karton: eggs are counted into the carton, then front and back digit are explained once", async ({ page }) => {
+  await load(page, { settings: { grade: C.PRESCHOOL }, levels: { tenbox: 1 } });
+  const spoken = () => page.evaluate(() => speechSynthesis.spoken);
+  const said = async (text) => (await spoken()).filter((x) => x === text).length;
+  const question = () => page.evaluate(() => window.WieseDebug.question);
+  await openGame(page, "tenbox");
+  let q = await question();
+  await expect(page.locator("#count-cards")).toBeHidden();
+  await page.locator('[data-egg="3"]').click();
+  await expect.poll(spoken).toContain("Eins.");
+  await expect(page.locator("#carton .egg:not(.empty)")).toHaveCount(1);
+  for (const i of [0, 1, 2, 4, 5, 6, 7, 8, 9]) await page.locator(`[data-egg="${i}"]`).click();
+  // Ten fill the carton; the rest stays single and cannot be packed any more.
+  await expect(page.locator("#carton")).toHaveClass(/full/);
+  await expect.poll(spoken).toContain("Der Karton ist voll.");
+  await expect(page.locator("[data-egg]:visible")).toHaveCount(q.ones);
+  await expect(page.locator("#ten-digits")).toBeHidden();
+  await page.locator(`#task-area [data-answer="${q.answer}"]`).click();
+  await expect(page.locator("#ten-digits")).toBeVisible();
+  await expect(page.locator("#ten-digits strong")).toHaveText([String(q.tens), String(q.ones)]);
+  await expect.poll(spoken).toContain(q.explain.speech);
+  // The second task of the round: solved at once, the long lesson is not repeated.
+  const first = q.answer;
+  await expect.poll(async () => (await question()).level, { timeout: 12000 }).toBe(2);
+  q = await question();
+  expect(q.answer === first).toBe(false);
+  await page.locator(`#task-area [data-answer="${q.answer}"]`).click();
+  await expect(page.locator("#feedback")).toHaveClass(/correct/);
+  await expect.poll(async () => (await question()).level, { timeout: 12000 }).toBe(3);
+  expect(await said(q.explain.speech)).toBe(0);
+});
+
+test("preschool knowledge, logic and sums: help names and counts, facts are said after solving", async ({ page }) => {
+  await load(page, {
+    settings: { grade: C.PRESCHOOL },
+    levels: { quiz: 1, oddone: 1, pattern: 1, shadow: 2, story: 2, addup: 5, digits: 1 },
+  });
+  const spoken = () => page.evaluate(() => speechSynthesis.spoken);
+  const question = () => page.evaluate(() => window.WieseDebug.question);
+  const card = (value) => page.locator(`#task-area [data-answer="${value}"]`);
+  const miss = async (q, n) => {
+    for (const x of q.choices.filter((x) => x !== q.answer).slice(0, n)) await card(x).click();
+  };
+  // Quiz: the question is spoken; the fact follows even after a first-try answer.
+  await openGame(page, "quiz");
+  let q = await question();
+  await expect.poll(spoken).toContain(q.speech);
+  await card(q.answer).click();
+  await expect.poll(spoken).toContain(q.explain.speech);
+  // Odd one out: after two mistakes Momo says what the others have in common.
+  await openGame(page, "oddone");
+  q = await question();
+  await expect(page.locator(".choice-caption").first()).toBeHidden();
+  await miss(q, 2);
+  await expect(page.locator(".choice-caption").first()).toBeVisible();
+  await expect.poll(spoken).toContain(`Fast alle ${q.say}.`);
+  // Pattern: the gap is filled by the right picture.
+  await openGame(page, "pattern");
+  q = await question();
+  await miss(q, 1);
+  await card(q.answer).click();
+  await expect(page.locator("[data-reveal]")).toHaveText(q.icons[q.answer]);
+  // Shadows: the cards do not name their picture.
+  await openGame(page, "shadow");
+  q = await question();
+  await expect(page.locator("#pre-choices button").first()).toHaveAttribute("aria-label", "Schatten 1");
+  await card(q.answer).click();
+  await expect(page.locator(".shadow.lit").first()).toBeVisible();
+  // Story: a later picture is not taken, the order fills the places.
+  await openGame(page, "story");
+  q = await question();
+  await card(q.order[1]).click();
+  await expect(page.locator(".story-slot.filled")).toHaveCount(0);
+  await expect(page.locator("#feedback")).toContainText("kommt später");
+  for (const word of q.order) await card(word).click();
+  await expect(page.locator(".story-slot.filled")).toHaveCount(q.order.length);
+  await expect.poll(spoken).toContain(q.tell);
+  // Sums without pictures: the picture comes as help after two mistakes.
+  await openGame(page, "addup");
+  q = await question();
+  await expect(page.locator("#sum-scene")).toBeHidden();
+  await miss(q, 2);
+  await expect(page.locator("#sum-scene")).toBeVisible();
+  await expect(page.locator("#sum-scene [data-dot]")).toHaveCount(q.number);
+  await card(q.answer).click({ force: true });
+  await expect(page.locator("[data-reveal]")).toHaveText(q.answer);
+  // Digits: the dots on the cards appear as help.
+  await openGame(page, "digits");
+  q = await question();
+  await expect(page.locator(".pre-dots").first()).toBeHidden();
+  await miss(q, 2);
+  await expect(page.locator(".pre-dots").first()).toBeVisible();
 });
