@@ -361,6 +361,8 @@
     clearTimeout(advanceTimer);
     currentView = view;
     armed = null;
+    // Momo's garden takes the whole screen, with its own ✕ and star counter.
+    document.body.classList.toggle("in-garden", view === "garden");
     $$(".view").forEach((section) => {
       section.hidden = section.id !== `${view}-view`;
     });

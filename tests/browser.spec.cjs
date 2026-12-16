@@ -1010,7 +1010,7 @@ test("the play button opens the game it names and offers another one afterwards"
   await expect(page.locator("#start-button")).toContainText(title);
   // Re-rendering the home screen keeps the offer.
   await page.locator('.nav-button[data-view="garden"]').click();
-  await page.locator(".brand").click();
+  await page.locator("#leave-garden").click();
   await expect(page.locator("#start-button")).toHaveAttribute("data-activity", named);
   await page.locator("#start-button").click();
   await expect(page.locator("#game-title")).toHaveText(title);

@@ -250,7 +250,17 @@ Browser-Stimmen können keine einzelnen Laute sprechen: Aus „mmm“ wird „Em
 
 ## Momos Garten
 
-Momo ist ein kleines Haustier, um das sich das Kind kümmert:
+Momo ist ein kleines Haustier, um das sich das Kind kümmert. Alles passt auf **einen Bildschirm**, nichts muss gescrollt werden: oben Momo, darunter (auf dem Tablet oder quer gehalten daneben) das, was es gerade zu tun gibt, und eine Leiste mit seinen **vier Orten**:
+
+| Ort | Was es dort gibt |
+| --- | --- |
+| 🌱 Garten | Beete: pflanzen, gießen, ernten; Besucher und Gartenschätze |
+| 🍳 Küche | Momo füttern, später auch kochen und Rezepte ansehen |
+| 🌳 Wiese | Ball, Verstecken, Möhren pflücken, Kunststücke (erscheint mit dem Ball oder dem ersten Spiel) |
+| 🛏️ Zimmer | Schatzkiste zum Anziehen, später das Sammelalbum |
+
+Ein roter Punkt zeigt, wo etwas wartet (im Garten ist etwas reif oder hat Durst, Momo hat Hunger und es gibt Futter). Was passiert ist oder was er braucht, sagt Momo in seiner Sprechblase. ✨ zeigt, was als Nächstes kommt, ✕ führt zurück zur Startseite.
+
 
 - Momo hat zwei Anzeigen: **Satt** und **Fröhlich**. Beide sinken langsam mit der echten Zeit (vollständig erst nach ein bis zwei Tagen). Momo wird nie krank und läuft nie weg.
 - Mit Sternen kauft das Kind **Samen** (Möhre 3 ⭐, Salat 4 ⭐, Erdbeere 6 ⭐, Kürbis 8 ⭐, Apfel 10 ⭐) und pflanzt sie in ein Beet.
@@ -258,11 +268,11 @@ Momo ist ein kleines Haustier, um das sich das Kind kümmert:
 - **Füttern:** Das Kind zieht das Futter mit dem Finger (oder der Maus) zu Momo – oder tippt es an, dann fliegt es zu ihm. Momo macht den Mund auf, hält das Futter und isst es Biss für Biss. Jedes Futter macht nur ein Stück satt, Momo braucht also mehrere Ernten.
 - **Momos Wunsch:** Eine Denkblase zeigt, worauf Momo gerade Lust hat (der Wunsch wechselt alle paar Stunden). Bekommt er genau das, freut er sich besonders.
 - **Streicheln:** Antippen oder mit dem Finger über Momo streichen macht ihn ein bisschen fröhlicher; eine geschaffte Runde freut ihn mehr.
-- **Momos Schatzkiste:** Übrige Sterne kann das Kind für Sachen ausgeben, die Momo anzieht (Blume, Schleife, Schal, Sonnenbrille, Kappe, Zauberhut, Krone; 8–70 ⭐), und für einen **Ball**: Wird er angetippt, rollt er weg und Momo hoppelt hinterher. Kaufen braucht zwei Tipper, damit keine Sterne aus Versehen weg sind. Angezogenes kann jederzeit zurück in die Kiste.
+- **Momos Schatzkiste:** Übrige Sterne kann das Kind für Sachen ausgeben, die Momo anzieht (Blume, Schleife, Schal, Sonnenbrille, Kappe, Zauberhut, Krone; 8–70 ⭐), und für einen **Ball** auf der Wiese: Wird er angetippt, rollt er weg und Momo hoppelt hinterher. Kaufen braucht zwei Tipper, damit keine Sterne aus Versehen weg sind. Angezogenes kann jederzeit zurück in die Kiste.
 - Mit insgesamt gesammelten Sternen werden neue Samen, bis zu sechs Beete und Gartenschätze (Schmetterling, Sonnenblume, Häuschen, Regenbogen …) freigeschaltet.
 - **Warum es nicht zu leicht ist:** In 5 Minuten schafft ein Kind leicht 15–30 Aufgaben und damit viele Sterne. Deshalb kosten Samen mehr, wachsen in echter Zeit und machen nur wenig satt; die Beete und das Warten sind die Grenze, nicht die Sterne. Was übrig bleibt, landet in der Schatzkiste.
-- **Überraschungen im Garten, Schritt für Schritt:** Nach und nach kommen 16 neue Dinge in den Garten, **höchstens eines pro Tag**. Dafür muss das Kind an diesem Tag mindestens 6 Sterne gesammelt haben und insgesamt genug Sterne haben (die Schwelle steigt von 10 bis 420 ⭐). Wer ein paar Tage nicht spielt, verpasst nichts. Die Ergebnis-Seite meldet „Neu: im Garten: …!“, und im Garten steht, was für die nächste Überraschung noch fehlt.
-  - **Sammelalbum mit Besuchern:** Marienkäfer, Schmetterling, Schnecke, Frosch, Vogel, Biene, Igel, Eule, Eichhörnchen, Fuchs, Glühwürmchen und Momos Freundin Lotte kommen zu Besuch, je nach Wetter, Jahreszeit, Tageszeit und Beeten (Schnecken mögen Regen und Salat, die Eule kommt abends). Antippen klebt sie ins Album. Jedes Tier kann immer kommen, nur unterschiedlich oft; das Album verrät, wann es gern kommt.
+- **Überraschungen im Garten, Schritt für Schritt:** Nach und nach kommen 16 neue Dinge in den Garten, **höchstens eines pro Tag**. Dafür muss das Kind an diesem Tag mindestens 6 Sterne gesammelt haben und insgesamt genug Sterne haben (die Schwelle steigt von 10 bis 420 ⭐). Wer ein paar Tage nicht spielt, verpasst nichts. Die Ergebnis-Seite meldet „Neu: im Garten: …!“, und ✨ im Garten zeigt, was für die nächste Überraschung noch fehlt.
+  - **Sammelalbum mit Besuchern:** Marienkäfer, Schmetterling, Schnecke, Frosch, Vogel, Biene, Igel, Eule, Eichhörnchen, Fuchs, Glühwürmchen und Momos Freundin Lotte kommen zu Besuch, je nach Wetter, Jahreszeit, Tageszeit und Beeten (Schnecken mögen Regen und Salat, die Eule kommt abends). Antippen klebt sie ins Album. Jedes Tier kann immer kommen, nur unterschiedlich oft; tippt das Kind im Album auf ein ❓, verrät Momo, wann es gern kommt.
   - **Wetter und Jahreszeiten** nach dem echten Datum und der Uhrzeit: Sonne, Wolken, Regen, im Winter Schnee, abends und nachts dunkler Himmel mit Mond. Regen gießt die Beete von selbst.
   - **Momos Küche:** Zwei oder drei Ernte-Sachen in den Topf, dann kochen. Sieben Rezepte (z. B. Salat-Schüssel aus Salat und Möhre, Kürbissuppe, Möhrenkuchen) werden nach und nach entdeckt und stehen dann im Kochbuch. Gerichte machen Momo satter und froher als rohes Futter. Passt die Mischung nicht, geht nichts verloren.
   - **Spielen mit Momo:** Verstecken (Momo versteckt sich hinter einem Baum, später gibt es mehr Verstecke), Möhren pflücken (20 Sekunden, mit Rekord) und Kunststücke, die Momo beim Ballspielen lernt (Purzelbaum, Winken, Hochsprung, Tanzen). Das macht Momo fröhlich, gibt aber keine Sterne und kein Futter.
