@@ -1,7 +1,9 @@
 /*
- * Momo's garden: one screen without scrolling. A slim top row, Momo's scene,
- * the panel of the place he is at and the dock with his places. Held sideways
- * (and on tablets and computers) panel and dock stand beside the scene.
+ * Momo's garden: one screen without scrolling and one picture. The land (sky
+ * and meadow, or wall and floor) fills everything below the top row; Momo's
+ * scene and the things of the place (the panel) stand in it. Held upright the
+ * panel lies in front of Momo; held sideways the beds and toys lie in front of
+ * him, a cupboard stands beside him and the dock is a strip at the edge.
  */
 body.in-garden {
   height: 100dvh;
@@ -26,16 +28,18 @@ body.in-garden main {
   height: 100%;
 }
 .garden {
-  /* Ground colours: the panel goes on where the scene ends. */
+  /* Height of the things in front of Momo; the ground reaches behind them. */
+  --panel: clamp(224px, 34dvh, 370px);
   --meadow: #92b77c;
   --ridge: #a9c591;
   --ground: var(--meadow);
   height: 100%;
+  overflow: hidden;
   display: grid;
   grid-template:
     "top" auto
     "scene" minmax(0, 1fr)
-    "panel" clamp(224px, 34dvh, 370px)
+    "panel" var(--panel)
     "dock" auto / minmax(0, 1fr);
   background: var(--ground);
 }
@@ -58,6 +62,9 @@ body.in-garden main {
 .garden.time-night.season-winter {
   --meadow: #8b9a98;
   --ridge: #838f90;
+}
+.garden:is([data-place="kitchen"], [data-place="room"]) {
+  --panel: clamp(238px, 36dvh, 390px);
 }
 .garden[data-place="kitchen"] {
   --ground: #dcbf97;
@@ -103,22 +110,30 @@ body.in-garden main {
   background: var(--warm);
 }
 
-/* ---------- Scene ---------- */
+/* ---------- The land and Momo's scene ---------- */
+.garden-land {
+  grid-row: scene-start / panel-end;
+  grid-column: scene-start / panel-end;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: size;
+  background: linear-gradient(#b4dde2, #eef3cf);
+}
 .garden-scene {
   grid-area: scene;
   position: relative;
-  overflow: hidden;
-  isolation: isolate;
+  z-index: 1;
   container-type: size;
-  background: linear-gradient(#b4dde2, #eef3cf);
   touch-action: manipulation;
 }
 .garden-ridge {
   position: absolute;
   left: -15%;
-  bottom: -10%;
+  bottom: calc(40% + 0.6 * var(--panel));
   width: 100%;
-  height: 66%;
+  height: 50%;
+  translate: 0 70%;
   background: var(--ridge);
   border-radius: 50% 65% 0 0;
   transform: rotate(-5deg);
@@ -127,10 +142,11 @@ body.in-garden main {
   position: absolute;
   left: -4%;
   right: -8%;
-  bottom: -14%;
-  height: 60%;
-  background: var(--meadow);
-  border-radius: 60% 46% 0 0 / 40% 30% 0 0;
+  bottom: 0;
+  /* Up to just below the middle of Momo's scene. */
+  height: calc(46% + 0.54 * var(--panel));
+  background: linear-gradient(var(--meadow), color-mix(in srgb, var(--meadow) 86%, #4c6b2f));
+  border-radius: 60% 46% 0 0 / 18% 14% 0 0;
 }
 .pet-bubble {
   position: absolute;
@@ -160,10 +176,10 @@ body.in-garden main {
   cursor: pointer;
 }
 /* Inside: wall and floor instead of sky and meadow. */
-.garden[data-place="kitchen"] .garden-scene {
+.garden.garden[data-place="kitchen"] .garden-land {
   background: repeating-linear-gradient(90deg, #fbeed3 0 46px, #f7e5c2 46px 92px);
 }
-.garden[data-place="room"] .garden-scene {
+.garden.garden[data-place="room"] .garden-land {
   background:
     radial-gradient(#ffffff88 3px, transparent 4px) 0 0 / 34px 34px,
     #cfe0ea;
@@ -175,7 +191,7 @@ body.in-garden main {
 .garden[data-place="kitchen"] .garden-meadow,
 .garden[data-place="room"] .garden-meadow {
   inset: auto 0 0;
-  height: 22%;
+  height: calc(22% + 0.78 * var(--panel));
   border-radius: 0;
   border-top: 6px solid #b98f63;
   background: var(--ground);
@@ -216,12 +232,25 @@ body.in-garden main {
 /* ---------- Panel ---------- */
 .place-panel {
   grid-area: panel;
+  position: relative;
+  z-index: 2;
   min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 10px 12px;
   animation: appear 0.25s ease;
+}
+/* Inside, the things stand on the shelves of a wooden cupboard. */
+.place-panel:is([data-panel="kitchen"], [data-panel="room"]) {
+  margin: 0 8px 8px;
+  padding: 8px;
+  border: 5px solid #93673f;
+  border-radius: 18px;
+  background: #f3e0bd;
+  box-shadow:
+    inset 0 5px 10px #6b472333,
+    0 6px 0 #6b472340;
 }
 .side-tabs {
   display: flex;
@@ -247,6 +276,7 @@ body.in-garden main {
 }
 /* The rows share the height that is there, so nothing needs to scroll. */
 .tiles {
+  --icon: 1.9rem;
   flex: 1;
   min-height: 0;
   display: grid;
@@ -282,7 +312,7 @@ body.in-garden main {
   text-align: center;
 }
 .tile-icon {
-  font-size: 1.9rem;
+  font-size: var(--icon);
   line-height: 1.15;
 }
 /* Names need room; on phones Momo says them. */
@@ -363,33 +393,116 @@ body.in-garden main {
 .fun-button:disabled {
   opacity: 0.5;
 }
+/* Standing on a shelf: no card, but a board that runs on to the next thing. */
+:is(#food-list, #kitchen-foods, #treasure-list) {
+  column-gap: 0;
+}
+:is(#food-list, #kitchen-foods, #treasure-list) .tile {
+  border: 0;
+  border-radius: 12px 12px 0 0;
+  background: none;
+  box-shadow: none;
+  align-content: end;
+  padding-bottom: 10px;
+  opacity: 1;
+}
+/* What cannot be used now fades, its shelf does not. */
+:is(#food-list, #kitchen-foods, #treasure-list) .tile:is(:disabled, .too-expensive) > * {
+  opacity: 0.5;
+}
+:is(#food-list, #kitchen-foods) .tile b {
+  inset: auto auto calc(8px + 0.75 * var(--icon)) calc(50% + 0.3 * var(--icon));
+}
+:is(#food-list, #kitchen-foods, #treasure-list) .tile::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 7px;
+  background: #b98a5a;
+  box-shadow: 0 3px 4px #6b472340;
+}
+#treasure-list .tile.worn {
+  background: linear-gradient(#cfe6b8, #e3f0d5);
+}
+/* Toys lie on the grass, each with its little sign. */
+.fun-button {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.fun-button .tile-icon {
+  display: grid;
+  place-items: center;
+  width: 1.65em;
+  height: 1.65em;
+  border-radius: 50%;
+  background: #f4f9e6d9;
+  box-shadow: 0 4px 0 #3e57302e;
+}
+.tile-sign {
+  white-space: nowrap;
+}
+/* Seeds come in little paper bags. */
+.seed-button {
+  border-color: #d9c7a7;
+  border-top: 7px solid #9bbf7c;
+  border-radius: 6px 6px 14px 14px;
+}
+.tile-sign,
+.bed-label {
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: #fff6de;
+  border: 2px solid #b98a5a;
+  color: #5d4228;
+}
 
-/* ---------- Beds ---------- */
+/* ---------- Beds: patches of soil in the meadow ---------- */
 .bed {
   position: relative;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 2px;
-  padding: 4px 6px 8px;
-  border-radius: 18px;
-  background: linear-gradient(#fffdf5 0 36%, #a87c55 36% 100%);
-  border: 2px solid #d9c7a7;
-  box-shadow: 0 4px 0 #0000001f;
+  padding: 0 4px 12px;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.bed::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 1% 2px;
+  height: min(78%, 64cqi);
+  border-radius: 46% 50% 44% 48% / 52% 56% 46% 50%;
+  background:
+    repeating-linear-gradient(176deg, transparent 0 11px, #5d402833 11px 15px),
+    var(--soil, #a87c55);
+  border: 3px solid #7d5a3a;
+  box-shadow:
+    0 4px 0 #3e57302e,
+    inset 0 5px 8px #4a301a40;
 }
 .bed-plant {
-  font-size: 2.1rem;
+  display: flex;
+  justify-content: center;
+  font-size: clamp(1.15rem, 29cqi, 3.6rem);
   line-height: 1.05;
-  filter: drop-shadow(0 3px 1px #4a3a2433);
+  filter: drop-shadow(0 3px 1px #4a3a2444);
+}
+.bed-plant:not([data-row=""])::before,
+.bed-plant:not([data-row=""])::after {
+  content: attr(data-row);
+  font-size: 0.8em;
+  align-self: end;
 }
 .bed-label {
   font-weight: 800;
   font-size: 0.85rem;
   line-height: 1.2;
-  color: #fffaf0;
-  text-shadow: 0 1px 0 #5d4228;
+  white-space: nowrap;
 }
 .bed-progress {
   position: absolute;
@@ -412,12 +525,22 @@ body.in-garden main {
 }
 .bed[data-state="empty"] .bed-plant {
   color: #fffaf0;
+  font-weight: 800;
 }
+/* Dry soil is light, watered soil dark. */
 .bed[data-state="dry"] {
-  border-color: #5fa8d3;
+  --soil: #c9a274;
 }
-.bed[data-state="ripe"] {
+.bed[data-state="dry"] .bed-label {
+  border-color: #3f8dbb;
+  background: #e4f3fb;
+}
+.bed[data-state="growing"] {
+  --soil: #8a6242;
+}
+.bed[data-state="ripe"] .bed-label {
   border-color: var(--gold);
+  background: #fff0bd;
 }
 .bed:is([data-state="dry"], [data-state="ripe"]) .bed-label {
   animation: bob 0.7s ease-in-out infinite alternate;
@@ -425,14 +548,10 @@ body.in-garden main {
 .bed[data-state="ripe"] .bed-plant {
   animation: plant-sway 1.4s ease-in-out infinite alternate;
 }
-.bed[data-state="locked"] {
-  background: #eeeee6;
-  border-color: #dedfd3;
+.bed[data-state="locked"]::before {
+  background: #ffffff2e;
+  border: 3px dashed #ffffffb0;
   box-shadow: none;
-}
-.bed[data-state="locked"] .bed-label {
-  color: #5f6a5a;
-  text-shadow: none;
 }
 .bed.pop {
   animation: star-pop 0.5s ease;
@@ -530,10 +649,43 @@ body.in-garden main {
     min-height: 290px;
   }
   .garden {
+    --panel: clamp(92px, 29dvh, 250px);
     grid-template:
       "top top" auto
-      "scene panel" minmax(0, 1fr)
-      "scene dock" auto / minmax(0, 1fr) clamp(290px, 40vw, 480px);
+      "scene dock" minmax(0, 1fr)
+      "panel dock" var(--panel) / minmax(0, 1fr) auto;
+  }
+  /* The cupboard stands beside Momo. */
+  .garden:is([data-place="kitchen"], [data-place="room"]) {
+    --panel: 0px;
+    grid-template:
+      "top top top" auto
+      "scene panel dock" minmax(0, 1fr) / minmax(0, 1fr) clamp(316px, 50vw, 680px) auto;
+  }
+  .place-panel:is([data-panel="kitchen"], [data-panel="room"]) {
+    align-self: end;
+    height: min(100% - 16px - 2dvh, 560px);
+    margin: 0 12px 2dvh 0;
+  }
+  .garden-dock {
+    flex-direction: column;
+    width: clamp(66px, 9vw, 104px);
+  }
+  .dock-button {
+    flex: 0 1 100px;
+    max-width: none;
+  }
+  /* Beds, seeds and toys in one row across the meadow. */
+  #beds,
+  #seed-list,
+  #fun-buttons {
+    --row: 100%;
+    width: 100%;
+    margin: 0 auto;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 210px);
+    justify-content: center;
   }
 }
 @media (min-width: 700px) and (min-height: 640px) {
@@ -569,8 +721,15 @@ body.in-garden main {
   .tile {
     font-size: 1rem;
   }
-  .tile-icon {
-    font-size: 2.5rem;
+  .tiles {
+    --icon: 2.5rem;
+  }
+  :is(#treasure-list, #kitchen-foods, #cookbook) {
+    --row: 190px;
+    --icon: 3.2rem;
+  }
+  #kitchen-foods {
+    align-content: end;
   }
   .tile-name {
     position: static;
@@ -584,9 +743,6 @@ body.in-garden main {
   .seed-cost {
     font-size: 0.95rem;
   }
-  .bed-plant {
-    font-size: 3rem;
-  }
   .bed-label {
     font-size: 1rem;
   }
@@ -595,8 +751,8 @@ body.in-garden main {
     bottom: 8px;
   }
   .pot-slot {
-    width: 56px;
-    height: 56px;
+    width: clamp(56px, 6.5vw, 76px);
+    height: clamp(56px, 6.5vw, 76px);
     font-size: 2rem;
   }
   .dock-button {
@@ -625,11 +781,28 @@ body.in-garden main {
   .bed-label {
     font-size: 0.8rem;
   }
-  .tile-icon {
-    font-size: 1.55rem;
+  .tiles {
+    --icon: 1.55rem;
   }
-  .bed-plant {
-    font-size: 1.6rem;
+  .fun-button .tile-icon {
+    width: 1.5em;
+    height: 1.5em;
+  }
+  .tile-sign,
+  .bed-label {
+    padding: 0 5px;
+    border-width: 1px;
+  }
+  .tile-sign {
+    padding: 0 3px;
+    font-size: clamp(0.66rem, 1.95vw, 0.8rem);
+  }
+  .place-panel:is([data-panel="kitchen"], [data-panel="room"]) {
+    padding: 5px;
+    border-width: 4px;
+  }
+  .pot {
+    padding: 3px 4px 4px;
   }
   .garden-dock {
     padding: 4px 6px;
@@ -650,6 +823,21 @@ body.in-garden main {
   .kitchen-stove .button {
     padding: 4px;
     font-size: 0.9rem;
+  }
+}
+@media (max-height: 620px) and (orientation: landscape) and (min-width: 540px) {
+  .seed-picker {
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+  .seed-picker .tiles {
+    align-self: stretch;
+  }
+  .seed-picker-head {
+    padding: 0;
+  }
+  .seed-picker-head strong {
+    display: none;
   }
 }
 
@@ -978,7 +1166,7 @@ body.in-garden main {
 }
 @keyframes weather-fall {
   to {
-    transform: translateY(380px);
+    transform: translateY(80cqh);
   }
 }
 .garden-moon {
@@ -989,28 +1177,27 @@ body.in-garden main {
 }
 .season-mark {
   position: absolute;
+  top: calc(84% - 0.84 * var(--panel));
   font-size: 26px;
   transform: translate(-50%, -50%);
 }
-.garden-scene.weather-cloud,
-.garden-scene.weather-rain {
+.weather-cloud .garden-land,
+.weather-rain .garden-land {
   background: linear-gradient(#a9bcc4, #e3eadb);
 }
-.garden-scene.weather-snow {
+.weather-snow .garden-land {
   background: linear-gradient(#c9d6df, #f4f6f2);
 }
-.garden-scene.weather-rain .garden-sun,
-.garden-scene.weather-snow .garden-sun,
-.garden-scene.time-night .garden-sun {
+:is(.weather-rain, .weather-snow, .time-night) .garden-sun {
   display: none;
 }
-.garden-scene.time-evening {
+.time-evening .garden-land {
   background: linear-gradient(#f2b48a, #f6e2bd);
 }
-.garden-scene.time-night {
+.time-night .garden-land {
   background: linear-gradient(#1f2f55, #4b5b7d);
 }
-.garden-scene.time-night .living-cloud {
+.time-night .living-cloud {
   opacity: 0.25;
 }
 

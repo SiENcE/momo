@@ -250,7 +250,7 @@ Browser-Stimmen können keine einzelnen Laute sprechen: Aus „mmm“ wird „Em
 
 ## Momos Garten
 
-Momo ist ein kleines Haustier, um das sich das Kind kümmert. Alles passt auf **einen Bildschirm**, nichts muss gescrollt werden: oben Momo, darunter (auf dem Tablet oder quer gehalten daneben) das, was es gerade zu tun gibt, und eine Leiste mit seinen **vier Orten**:
+Momo ist ein kleines Haustier, um das sich das Kind kümmert. Alles passt auf **einen Bildschirm** und in **ein Bild**, nichts muss gescrollt werden: Die Beete liegen vor Momo auf der Wiese, Spielsachen im Gras, Futter und Kleider stehen im Holzregal in der Küche und im Zimmer. Trockene Erde ist hell, gegossene dunkel. Eine Leiste (hochkant unten, quer gehalten am rechten Rand) führt zu seinen **vier Orten**:
 
 | Ort | Was es dort gibt |
 | --- | --- |
