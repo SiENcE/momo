@@ -2,11 +2,11 @@
 
 **Direkt ausprobieren:** https://sience.github.io/momo/
 
-Momo ist eine freundliche Lern-App für Deutsch, Mathe und Englisch in der Grundschule (früher hieß sie „Wörterwiese“). Es gibt Spiele für die 1. und 2. Klasse (ab etwa 6 Jahren), erste Spiele für die 3. und 4. Klasse (große Zahlen bis zur Million) und erste Hörspiele für die Vorschule; weitere folgen. Momo, der kleine Hase, begleitet kurze Übungen, die sich automatisch an das Kind anpassen. Mit den gesammelten Sternen pflanzt das Kind im Garten Futter für Momo – ohne Zeitdruck, Minuspunkte oder Werbung.
+Momo ist eine freundliche Lern-App für Deutsch, Mathe und Englisch in der Grundschule (früher hieß sie „Wörterwiese“). Es gibt Spiele für die 1. und 2. Klasse (ab etwa 6 Jahren), erste Spiele für die 3. und 4. Klasse (große Zahlen bis zur Million) und dreizehn Spiele für die Vorschule; weitere folgen. Momo, der kleine Hase, begleitet kurze Übungen, die sich automatisch an das Kind anpassen. Mit den gesammelten Sternen pflanzt das Kind im Garten Futter für Momo – ohne Zeitdruck, Minuspunkte oder Werbung.
 
 ## Starten
 
-**`index.html` im Browser öffnen.** Es gibt keinen Build-Schritt, kein Backend, keine Laufzeit-Abhängigkeiten und keine Anmeldung. Die Dateien `index.html`, `styles.css`, `garden.css`, `core.js`, `garden.js`, `math.js`, `deutsch.js`, `english.js`, `report.js`, `app.js` und der Ordner `audio/` müssen zusammen bleiben.
+**`index.html` im Browser öffnen.** Es gibt keinen Build-Schritt, kein Backend, keine Laufzeit-Abhängigkeiten und keine Anmeldung. Die Dateien `index.html`, `styles.css`, `garden.css`, `core.js`, `garden.js`, `math.js`, `deutsch.js`, `english.js`, `vorschule.js`, `report.js`, `app.js` und der Ordner `audio/` müssen zusammen bleiben.
 
 Am PC funktionieren Maus und Tastatur, am Handy Touch und die eingeblendeten Buchstabentasten. Für ein Handy die Dateien am besten auf einem statischen Webhost bereitstellen und dessen Adresse im Browser öffnen; mobile Dateibetrachter führen JavaScript nicht immer aus. Die Seite kann beispielsweise unverändert über GitHub Pages veröffentlicht werden.
 
@@ -22,7 +22,7 @@ Beim ersten Start fragt Momo einmal: „In welche Klasse gehst du?“ Angeboten 
 
 | Klasse | Was dazugehört |
 | --- | --- |
-| Vorschule | Reime finden, Klatsch mit! (Silben), Zähl mit Momo, Auf einen Blick, Wo ist Momo? – nur hören, schauen und antippen, nichts lesen |
+| Vorschule | Reime finden, Klatsch mit! (Silben), Zähl mit Momo, Auf einen Blick, Zahlen bis 10, Wo ist Momo?, Zehner-Karton (wie Zehner und Einer eine Zahl bilden), Dazu und weg (erstes Plus und Minus), Rätsel (Muster, Was passt nicht?, Schatten) und Wissen (Quiz, Der Reihe nach) – nur hören, schauen und antippen, nichts lesen |
 | 1. Klasse | die ersten Stufen von: Laute, Anlaute, Laute verbinden, ABC, Silben, Merken, der/die/das und ein/eine, eins oder viele; Mengen, Zahlen bis 20, Rechenrahmen bis 20, Schwesteraufgaben und Punktebilder bis 20, über die 10 rechnen, Geld bis 20 Cent, volle und halbe Stunden, Säulen lesen; Englisch |
 | 2. Klasse | die höheren Stufen davon und zusätzlich Merkwörter, Wörter verlängern, doppelte Mitlaute und ie (Schreib-Detektiv), Großschreibung von Nomen, Namen und Satzanfang (Groß oder klein?), Wörter mit -el, -en, -er am Ende (Vogel, Regen, Käfer), Wörter nach dem ABC ordnen, auch nach dem 2. Buchstaben (ABC-Wörter), Nomen, Verben und Adjektive, Personen/Tiere/Dinge/Pflanzen, Einzahl und Mehrzahl (auch mit Umlaut); Zahlenhaus, Hundertertafel, Weiterzählen, Vergleichen, Ordnen, Zahlen-Nachbarn, Kopfrechnen bis 20 (Blitzrechnen, Ergänzen, Doppelt und halb, Tausch und Umkehr), Rechenrahmen bis 100, Rechen-Päckchen (kleine Schwester), Punktebild, Zehner rechnen und Einmaleins |
 | 3. Klasse | Deutsch: ck und tz, ä und äu durch verwandte Wörter, Wörter nach dem 2. und 3. Buchstaben ordnen, Großschreibung von Verben als Nomen und Gefühlen (das Schwimmen, die Freude), Wortarten ohne Bild und im Satz, Pronomen, Zeitformen (Gegenwart und Vergangenheit, auch unregelmäßig: gehen – ging). Mathe: Große Zahlen bis 1000, mit Hundertern rechnen (352 + 300, 370 + _ = 400), schriftlich plus und minus, Geteiltaufgaben, Ergänzen bis 100, das Doppelte und die Hälfte bis 100, Rechen-Mix (alle Rechenarten bis 100, mit Platzhaltern: 42 : _ = 6, 34 + _ = 61), Zehner und Einer bündeln und zerlegen, Nachbarzehner, Plus und Minus zweistellig, Weiterzählen in 100er-, 50er- und 25er-Schritten, Vergleichen bis 1000, Umrechnen (m und cm, € und ct, Stunden und Minuten) |
@@ -34,7 +34,7 @@ Spiele, die erst in einer höheren Klasse beginnen (z. B. Zahlenhaus oder Einmal
 
 Sonst muss das Kind nichts einstellen. Auf der Startseite gibt es einen großen **Spielen**-Knopf. Er bietet jedes Mal ein anderes Spiel an, auf der aktuellen Stufe dieses Spiels: zufällig, aber bevorzugt Spiele, die das Kind noch kaum gespielt hat oder bei denen zuletzt öfter Hilfe nötig war. Das zuletzt gespielte Spiel kommt nie gleich wieder, und Spiele aus demselben Bereich sind seltener dran, damit die Themen abwechseln. Darunter wählt das Kind in drei Schritten selbst:
 
-1. **Fach:** Deutsch, Mathe oder Englisch
+1. **Fach:** Deutsch, Mathe oder Englisch (in der Vorschule statt Englisch *Rätsel und Wissen*)
 2. **Bereich:** bei Deutsch *Laute üben*, *ABC üben*, *Richtig schreiben*, *Wörter und Sätze* und *Zu zweit*; bei Mathe *Mengen*, *Zehner und Einer*, *Große Zahlen*, *Zahlen finden*, *Vergleichen*, *Kopfrechnen*, *Rechnen*, *Einmaleins*, *Messen*, *Geld und Uhr* und *Diagramme*; bei Englisch *Hören und zeigen*, *Farben und Zahlen* und *Zu zweit*
 3. **Spiel** aus diesem Bereich
 
@@ -55,6 +55,8 @@ Für Kinder vor der 1. Klasse gibt es die Klasse **„Vorschule“**. Vorschulki
 - **Erst hören, dann öffnen:** Beim ersten Antippen sagt Momo den Namen des Fachs oder Spiels und die Karte bekommt einen goldenen Rahmen mit ▶. Beim zweiten Antippen geht es los. Der große „Spielen“-Knopf startet sofort.
 - **Keine Bereiche:** Ein Fach zeigt gleich seine Spiele.
 - **Zahlenkarten** zeigen eine Ziffer, auf den ersten Stufen mit genauso vielen Punkten darunter. Silben werden mit Klatsch-Karten (👏👏) beantwortet.
+- **Eigenes Fach „Rätsel und Wissen“:** Logik- und Wissensspiele, die es nur in der Vorschule gibt. Ab der 1. Klasse verschwindet das Fach.
+- **Kurze Erklärungen:** Beim Quiz und bei den Bildergeschichten sagt Momo nach jeder Aufgabe einen Satz dazu („Bienen machen Honig.“). Beim Zehner-Karton erklärt er einmal pro Runde und nach Fehlern, was die vordere und die hintere Ziffer zählen.
 - Es erscheinen nur die Vorschul-Spiele. Schulspiele öffnen sich nicht von selbst, auch wenn ein Spiel schon Aufgaben der 1. Klasse erreicht – sie brauchen Lesen. Wenn das Kind so weit ist, stellen Erwachsene unter „Für Erwachsene → Überblick“ die 1. Klasse ein.
 
 ## Deutsch: die zweiundzwanzig Spiele und ihre Stufen
@@ -84,7 +86,17 @@ Für Kinder vor der 1. Klasse gibt es die Klasse **„Vorschule“**. Vorschulki
 | Quatschwort-Echo 👥 | Fantasiewörter nachsprechen           | 2 bis 5 Silben, schwierige Lautverbindungen, zwei Wörter                      |
 | Mitmach-Spiel 👥   | Bewegungsfolgen nachmachen            | 2 bis 5 Bewegungen, auch rückwärts                                            |
 
-## Mathe: die vierunddreißig Spiele (Zahlenraum bis 100, in der 3. und 4. Klasse bis 1000 und bis zur Million)
+## Rätsel und Wissen: die fünf Spiele (nur Vorschule)
+
+| Spiel            | Was wird geübt?                       | Wie es schwerer wird |
+| ---------------- | ------------------------------------- | -------------------- |
+| Was kommt dann?  | Muster erkennen und fortsetzen. Hilfe: Momo sagt die Reihe, jedes Bild leuchtet auf | zwei Farben im Wechsel → zwei Bilder → zwei gleiche und ein anderes → drei Bilder → längere Muster → Lücke in der Mitte |
+| Was passt nicht? | Ordnen: Ein Bild gehört nicht zu den anderen. Hilfe: Was haben die anderen gemeinsam? Dann nennt Momo die Bilder und die Gruppe | Tiere, Obst, Fahrzeuge → auch Kleidung → auch Instrumente und Werkzeug → ähnliche Gruppen (Obst und Gemüse, Tiere an Land und im Wasser) → eine Eigenschaft (kann fliegen, ist rot, leuchtet) → gemischt |
+| Schatten-Rätsel  | Genau hinsehen: Welches Bild gehört zum Schatten? Hilfe: Der Schatten wird heller | 2 → 3 Bilder → Bild gegeben, 3 → 4 Schatten → ähnliche Schatten (Auto, Traktor, Zug) |
+| Was weißt du?    | Wissen über die Welt: Momo fragt, Bilder sind die Antworten. Danach kommt ein kurzer Satz dazu | Tiere → Dinge zu Hause → Natur und Wetter → Körper, Gesundheit, Gefühle → Berufe und Straßenverkehr → alles gemischt mit 4 Bildern |
+| Der Reihe nach   | Bilder in der richtigen Reihenfolge antippen: Größen, Tiere, kleine Geschichten (Ei – Küken – Huhn) | 3 → 4 Größen → Geschichten mit 3 Bildern → 3 Tiere nach der Größe → Geschichten mit 4 Bildern → 4 Tiere |
+
+## Mathe: die siebenunddreißig Spiele (Zahlenraum bis 100, in der 3. und 4. Klasse bis 1000 und bis zur Million)
 
 Die Aufgaben orientieren sich an typischen Arbeitsheft-Seiten der 2. Klasse.
 
@@ -94,6 +106,7 @@ Die Aufgaben orientieren sich an typischen Arbeitsheft-Seiten der 2. Klasse.
 | ------------------ | -------------------------------------------------- | -------------------- |
 | Zähl mit Momo      | Zählen (Vorschule): jedes Ding einmal antippen, Momo zählt mit und das Ding bekommt seine Zahl; zweimal antippen zählt nicht. Dann: „Wie viele sind es?“ Hilfe: Momo zählt alle Dinge, sie leuchten nacheinander auf | bis 4, bis 6, bis 8 mit Momo → bis 6 und bis 10 leise mitzählen (nur ein Häkchen) → bis 10 mit 4 Karten |
 | Auf einen Blick    | Mengen ohne Abzählen erkennen (Vorschule): Punkte erscheinen kurz und verschwinden unter einer Wolke; „👀 Nochmal zeigen“ holt sie zurück. Hilfe: länger zeigen, dann zählt Momo die Punkte | Würfel bis 3 → bis 5 → bis 6 (nur Ziffern) → Fünferreihe → durcheinander bis 5 → Fünferreihe bis 8 |
+| Zahlen bis 10      | Die Ziffern kennen (Vorschule): „Wo ist die Vier?“, Zahl und Menge, Zahlenreihe. Hilfe: Punkte auf den Karten, dann zählt Momo mit | bis 5 hören, mit Punkten → bis 10 hören, ähnliche Ziffern (6 und 9) → Zahl und Menge bis 6 → „Welche Zahl kommt danach?“ → Lücke in der Reihe → rückwärts wie eine Rakete |
 | Wie viele?         | Mengen erfassen: Zehner- und Zwanzigerfeld, zwei Würfel, Strichliste, durcheinander liegende Dinge | bis 10 → bis 20 → Würfel → Strichliste bis 20 → durcheinander → Strichliste bis 50 → „Wie viele fehlen bis 20?“ |
 | Mehr oder weniger? | Zwei Mengen vergleichen: mehr, weniger, gleich viele, wie viele mehr | bis 10 → bis 20, mit „gleich viele“, Falle „groß heißt nicht viel“ (wenige große Dinge gegen viele kleine), Unterschied bestimmen |
 | Mengen-Kreise      | Dinge nach zwei Merkmalen sortieren (Mengendiagramm mit Schnittmenge): rot/Obst, kann fliegen/Tier, im Wasser/Tier | ein Kreis (drin oder draußen) → zwei Kreise → auch die Mitte → andere Merkmale → zählen: „Wie viele sind im Kreis?“, „nur im Kreis“, „in beiden“, „in keinem“ |
@@ -112,6 +125,7 @@ Beim Vergleichen hilft Momo nach dem zweiten Fehler mit Paaren: Die Dinge ohne P
 
 | Spiel        | Was wird geübt?                                   | Wie es schwerer wird |
 | ------------ | ------------------------------------------------- | -------------------- |
+| Zehner-Karton | Wie unsere Zahlen aufgebaut sind (Vorschule): Das Kind tippt zehn Eier in den Karton, Momo zählt mit. Der volle Karton ist ein Zehner, die übrigen Eier sind Einer. Nach dem Lösen steht jede Ziffer über dem, was sie zählt: „Vorne die Eins: ein voller Karton. Hinten die Drei: drei einzelne Eier. Das ist dreizehn.“ | Karton füllen bis 12 → bis 15 → ein voller Karton und einzelne Eier bis 19 → nur volle Kartons (10, 20, 30) → bis 39 mit Zahlendrehern → Zahl gegeben: Welches Bild zeigt 12, welches 21? |
 | Zahlen-Blick | Zehnerstangen und Einerwürfel ansehen, Zahl wählen | bis 20 → bis 50 → bis 99, Zahlendreher als Falle (74 statt 47), Einer manchmal vor den Zehnern, volle Zehner und 100 |
 | Zahlenhaus   | Stellenwert: Wie viele Zehner/Einer hat 47? „4 Zehner und 7 Einer“ → Zahl | erst Zehner, dann Einer, gemischt, „7 Einer und 4 Zehner“ (umgekehrte Reihenfolge), Bündeln (3 Zehner und 12 Einer = 42), Zerlegen (47 = 40 + 7) (ab Bündeln 3. Klasse) |
 | Zahlen bauen | Eine Zahl mit + und − im Zahlenhaus legen         | bis 20 → bis 99, Zahl nur hören, 10 mehr/weniger, 1 mehr/weniger, gemischt ohne sichtbare Startzahl |
@@ -149,6 +163,7 @@ Falsche Antworten sind auch hier typische Fehler: Zehner vergessen (8 + 5 = 3), 
 | Spiel          | Was wird geübt?                      | Wie es schwerer wird |
 | -------------- | ------------------------------------ | -------------------- |
 | Zehner rechnen | Mit Zehnerzahlen rechnen, später mit Hundertern und Tausendern | 50 + 30, 70 − 20, 52 + 30, 76 − 20, bis zum Nachbarzehner (32 + _ = 40), zurück (33 − _ = 30), gemischt (2. Klasse) → 300 + 400, 352 + 300, bis zum Nachbarhunderter (370 + _ = 400) (3. Klasse) → 3000 + 4000, bis zum Nachbartausender, 300 000 + 400 000 (4. Klasse) |
+| Dazu und weg   | Erstes Plus und Minus als kleine Geschichte (Vorschule): „Da sind drei Fische. Ein Fisch schwimmt weg. Wie viele sind es jetzt?“ Hilfe: Momo zählt mit | Plus bis 5 → Minus bis 5 → beides mit Rechenzeichen → Plus bis 10 → Minus bis 10 → nur mit Zahlen, das Bild kommt als Hilfe |
 | Über den Zehner | Plus und Minus mit Zehnerübergang, über den vollen Zehner | 7 + 5, 13 − 5, 38 + 5, 52 − 7, in Schritten (38 + 2 + 3), zweistellig ohne und mit Übergang (34 + 25, 38 + 25, 62 − 27), gemischt (zweistellig 3. Klasse) |
 | Rechen-Päckchen | Plus und Minus ohne Zehnerübergang mit der „kleinen Schwester“ (4 + 3 = 7 → 34 + 3), Päckchen erkennen | Schwesteraufgaben bis 20 (1. Klasse) → kleine Schwester plus, minus → ohne Schwester (34 + 3, 37 − 5) → Päckchen weiterrechnen (5 + 4, 15 + 4, 35 + 4) → „Welche Aufgabe passt ins Päckchen?“ → Päckchen mit Lücke (_ + 6 = 77) → gemischt (2. Klasse) |
 | Punktebild | Fünf Aufgaben der Reihe nach rechnen, die Ergebnisse im Bild antippen; jede Antwort zieht eine Linie, am Ende ist ein Bild fertig (Stern, Haus, Rakete, Diamant, Brief) | bis 20 (1. Klasse) → plus bis 100 ohne Übergang → minus → gemischt → mit Zehnern (34 + 20) → über den Zehner (38 + 5) → alles gemischt (2. Klasse) |
@@ -319,6 +334,7 @@ npm run test:browser
 - `math.js`: Ansichten und Hilfen der Mathe-Spiele (Zehnerstangen, Zahlenstrahl, Hundertertafel, Geld, Uhr, Diagramme)
 - `deutsch.js`: Ansichten und Hilfen der neueren Deutsch-Spiele (Silben klatschen, Wörter verlängern, Schreib-Detektiv, Groß oder klein?, el/en/er, Wortarten, Zeitformen, der/die/das, Einzahl und Mehrzahl, ABC-Wörter)
 - `english.js`: Ansichten und Hilfen der Englisch-Spiele (Bildkarten, gezeichnete Farben und Formen, Würfelbilder, Muster-Reihen)
+- `vorschule.js`: Ansichten und Hilfen der neueren Vorschul-Spiele (Zahlen bis 10, Dazu und weg, Zehner-Karton, Muster, Was passt nicht?, Schatten, Quiz, Der Reihe nach)
 - `garden.js` / `garden.css`: Momos Garten mit Pflanzen, Gießen, Ernten, Füttern per Ziehen, Wunsch, Ball und Schatzkiste, Wetter, Besuchern und Album, Küche, Verstecken, Möhren pflücken und Kunststücken
 - `report.js`: Lernstand-Seite für Eltern
 - `audio/laute/`: die Laute als Tondateien
