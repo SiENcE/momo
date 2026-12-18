@@ -32,10 +32,11 @@ test("every level of every game generates valid, non-repeating questions", () =>
           q.choices?.map((x) => x.word ?? x);
         if (options) {
           const config = C.LEVELS[activity.id][level];
-          // Merkwörter carry their own three choices per word.
-          assert.equal(options.length, config.choices ?? 3);
+          // Merkwörter carry their own three choices per word; sorting has
+          // its two baskets on every level.
+          assert.equal(options.length, q.ask === "sort" ? 2 : config.choices ?? 3);
           assert.equal(new Set(options).size, options.length);
-          for (const letter of q.answers || [q.answer])
+          for (const letter of q.ask === "sort" ? q.order : q.answers || [q.answer])
             assert.ok(options.includes(letter));
         }
         previous = q;
@@ -1013,6 +1014,7 @@ test("across the ten, times tables, money and the clock", () => {
 test("syllables and lengthening never hand a single letter to the voice", () => {
   for (const [, spelled] of C.SYLLABLE_WORDS)
     for (const syllable of spelled.split("-")) assert.ok(syllable.length >= 2, spelled);
+  for (const [, word] of C.EXTEND_PHRASES) assert.ok("dtgkbp".includes(word.at(-1)), word);
   for (const [, word, long] of C.EXTEND_WORDS) {
     assert.ok("dtgkbp".includes(word.at(-1)), word);
     assert.ok(long.length > word.length);
@@ -1033,8 +1035,17 @@ test("syllables and lengthening never hand a single letter to the voice", () => 
           // The ending is played as a sound file after solving, not spoken.
           assert.deepEqual(q.explain.speech.at(-1), { laut: q.answer.toUpperCase() });
         }
-        assert.equal(q.speech, q.word);
+        assert.equal(q.speech, q.phrase ? `${q.noun}: ${q.word}.` : q.word);
+        if (q.phrase) assert.equal(q.said, `${q.article} ${q.word}e ${q.noun}`);
+        else if (mode === "extend") assert.ok(config.kinds.includes(q.kind));
       }
+  // With a noun every ending comes, not mostly g (many words end in -ig).
+  const phraseEnds = new Set();
+  for (let i = 0; i < 300; i++) phraseEnds.add(C.makeQuestion("extend", 6, null, random).answer);
+  assert.deepEqual([...phraseEnds].sort(), ["b", "d", "g", "k", "p", "t"]);
+  const mixed = new Set();
+  for (let i = 0; i < 100; i++) mixed.add(Boolean(C.makeQuestion("extend", 7, null, random).phrase));
+  assert.equal(mixed.size, 2);
 });
 
 test("set diagrams say their rule when it is new, not on every task", () => {
@@ -2283,4 +2294,126 @@ test("garden tips are said a few times only; the count survives storage", () => 
   assert.deepEqual(C.sanitizeState(JSON.parse(JSON.stringify(state))).told, state.told);
   assert.deepEqual(C.sanitizeState({ version: 2, told: { seeds: 99, water: -1, wait: "x", other: 1 } }).told, { seeds: C.TIP_TIMES });
   assert.deepEqual(C.sanitizeState({ version: 2 }).told, {});
+});
+
+test("word types: some tasks sort words of one group into two baskets", () => {
+  const random = seeded(23);
+  for (const group of C.WORDTYPE_SORT) {
+    const words = [...group.nouns.map((x) => x.split(" ")[1]), ...group.adjectives];
+    // The words of a group start alike, so the first letter gives nothing away.
+    const start = words[0].slice(0, 2).toLowerCase();
+    for (const word of words) assert.equal(word.slice(0, 2).toLowerCase(), start, word);
+    for (const noun of group.nouns) assert.match(noun, /^(der|die|das) [A-ZÄÖÜ]/);
+    for (const adjective of group.adjectives) assert.match(adjective, /^[a-zäöü]/);
+  }
+  C.LEVELS.wordtype.forEach((config, level) => {
+    let previous = null;
+    let sorts = 0;
+    for (let i = 0; i < 120; i++) {
+      const q = C.makeQuestion("wordtype", level, previous, random);
+      if (q.ask === "sort") {
+        sorts++;
+        assert.ok(config.sort, config.label);
+        assert.notEqual(previous?.ask, "sort");
+        assert.deepEqual([q.order.filter((x) => x === "Nomen").length, q.order.filter((x) => x === "Adjektiv").length], config.sort);
+        assert.deepEqual(q.shown, q.words.map((x) => x.word.toUpperCase()));
+        assert.equal(q.speech, null);
+      }
+      previous = q;
+    }
+    assert.equal(sorts > 0, Boolean(config.sort), config.label);
+  });
+});
+
+test("Fehler-Detektiv: tagged phrases get the level's mistakes, never a real word", () => {
+  const random = seeded(31);
+  const twins = { d: "t", t: "d", g: "k", k: "g", b: "p", p: "b" };
+  for (const phrase of C.FIX_PHRASES) {
+    const tokens = C.parseFix(phrase);
+    for (const token of tokens) {
+      if (token.type === "N") assert.match(token.word, /^[A-ZÄÖÜ]/, phrase);
+      if (token.type === "A" || token.type === "V" || !token.type) assert.match(token.word, /^[a-zäöüß]/, phrase);
+      if (token.at < 0) continue;
+      assert.ok(twins[token.word[token.at]], phrase);
+      // A letter at the end is heard only in the lengthened word, which is given.
+      if (token.at === token.word.length - 1) assert.ok(token.long?.length > token.word.length, phrase);
+    }
+  }
+  C.LEVELS.fixit.forEach((config, level) => {
+    let previous = null;
+    const kinds = new Set();
+    for (let i = 0; i < 200; i++) {
+      const q = C.makeQuestion("fixit", level, previous, random);
+      assert.equal(q.answers.length, config.errors, config.label);
+      assert.ok(q.tokens.length <= config.max && q.tokens.length >= (config.min || 2));
+      q.tokens.forEach((token, index) => {
+        assert.equal(token.shown !== token.word, q.answers.includes(String(index)), q.key);
+        if (token.kind) kinds.add(token.kind);
+      });
+      assert.ok(q.kinds.every((kind) => config.kinds.includes(kind)));
+      // The voice gets the right phrase and letters only as sounds.
+      assert.equal(q.speech, q.tokens.map((x) => x.word).join(" "));
+      for (const part of q.explain.speech) if (typeof part === "string") assert.doesNotMatch(part, /(^|\s)[a-zA-Z](\s|[.,!?:]|$)/);
+      previous = q;
+    }
+    assert.deepEqual([...kinds].sort(), [...config.kinds].sort(), config.label);
+  });
+});
+
+test("Adjektive einsetzen: the ending follows der, die, das or many; wrong words clearly do not fit", () => {
+  assert.equal(C.adjForm("sauer", "e"), "saure");
+  assert.equal(C.adjForm("leise", "er"), "leiser");
+  assert.equal(C.adjForm("schwer", "er"), "schwerer");
+  assert.equal(C.adjForm("spannend", "es"), "spannendes");
+  const nouns = C.ADJ_ITEMS.map((x) => x[1]);
+  assert.equal(new Set(nouns).size, nouns.length);
+  for (const [, noun, gender, word, not] of C.ADJ_ITEMS) {
+    assert.ok(["m", "f", "n", "pl"].includes(gender), noun);
+    assert.ok(not.length >= 3 && !not.includes(word), noun);
+  }
+  const random = seeded(57);
+  const nominative = { m: "er", f: "e", n: "es", pl: "e" };
+  const accusative = { m: "en", f: "e", n: "es", pl: "e" };
+  C.LEVELS.adjective.forEach((config, level) => {
+    let previous = null;
+    for (let i = 0; i < 150; i++) {
+      const q = C.makeQuestion("adjective", level, previous, random);
+      const ending = (config.accusative ? accusative : nominative)[q.gender];
+      assert.equal(q.answer, C.adjForm(q.base, ending), q.noun);
+      assert.equal(q.article, { m: config.accusative ? "einen" : "ein", f: "eine", n: "ein", pl: "" }[q.gender]);
+      if (!config.plural) assert.notEqual(q.gender, "pl");
+      if (config.ask === "which") assert.ok(q.choices.every((x) => x === q.answer || x.endsWith(ending)));
+      if (config.ask === "ending") assert.ok(q.choices.every((x) => x.startsWith(C.adjForm(q.base, ""))));
+      // The voice only says the noun and, after solving, the right phrase.
+      const said = q.explain.speech.replace(/[.,]/g, "").split(" ");
+      assert.ok(!q.choices.filter((x) => x !== q.answer).some((x) => said.includes(x)));
+      previous = q;
+    }
+  });
+});
+
+test("Gegenteile: every word in one pair; cards never hold a second pair", () => {
+  const words = C.OPPOSITES.flat().map((x) => x[0]);
+  assert.equal(new Set(words).size, words.length);
+  const icons = C.OPPOSITES.flat().map((x) => x[1]);
+  assert.equal(new Set(icons).size, icons.length);
+  const partner = Object.fromEntries(C.OPPOSITES.flatMap(([a, b]) => [[a[0], b[0]], [b[0], a[0]]]));
+  const random = seeded(64);
+  C.LEVELS.opposite.forEach((config, level) => {
+    let previous = null;
+    for (let i = 0; i < 150; i++) {
+      const q = C.makeQuestion("opposite", level, previous, random);
+      if (config.ask === "pairs") {
+        assert.equal(q.pairs.length, config.pairs);
+        for (const [a, b] of q.pairs) assert.equal(partner[a], b);
+        assert.deepEqual([...q.choices].sort(), q.pairs.flat().sort());
+      } else {
+        assert.equal(q.answer, partner[q.word]);
+        assert.ok(!q.choices.includes(q.word));
+        // Only the answer's partner is the given word: no other pair among the cards.
+        for (const card of q.choices) assert.ok(!q.choices.includes(partner[card]), card);
+      }
+      previous = q;
+    }
+  });
 });
