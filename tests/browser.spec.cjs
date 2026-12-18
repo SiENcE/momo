@@ -79,13 +79,15 @@ async function solve(page) {
   if (q.ask === "pack" && (await page.locator("#count-cards").isHidden())) await packEggs(page);
   if (q.mode === "order")
     for (const letter of q.answer) await task(page, letter).click();
-  else if (q.mode === "sort")
+  else if (q.mode === "sort" || q.ask === "sort")
     for (const value of q.order) await task(page, value).click();
   else if (q.mode === "missing")
     for (const letter of q.answers) await task(page, letter).click();
   else if (q.mode === "abcwords" || q.mode === "story")
     for (const word of q.order) await task(page, word).click();
-  else if (q.mode === "capital")
+  else if (q.ask === "pairs")
+    for (const word of q.pairs.flat()) await task(page, word).click();
+  else if (q.mode === "capital" || q.mode === "fixit")
     for (const index of q.answers) await task(page, index).click();
   else if (together(q.mode)) await page.locator("#echo-done").click();
   else if (q.mode === "dots")
@@ -115,6 +117,11 @@ async function lay(page, tens, ones) {
 async function wrong(page) {
   const q = await question(page);
   if (together(q.mode)) return page.locator("#echo-retry").click();
+  // Gegenteile: two words of different pairs.
+  if (q.ask === "pairs") {
+    await task(page, q.pairs[0][0]).click();
+    return task(page, q.pairs[1][0]).click();
+  }
   // The start never equals the target, so checking right away is wrong.
   if (q.mode === "build" || q.mode === "lay" || q.start) return page.locator("#build-done").click();
   if (q.mode === "tapcount" && (await page.locator("#count-cards").isHidden())) await countAll(page, q);
@@ -128,7 +135,7 @@ async function wrong(page) {
   const avoid =
     q.mode === "order"
       ? [q.answer[0]]
-      : ["sort", "abcwords", "story"].includes(q.mode)
+      : ["sort", "abcwords", "story"].includes(q.mode) || q.ask === "sort"
         ? [q.order[0]]
         : q.answers || [q.answer];
   for (const candidate of options.filter((x) => !avoid.includes(x)))
