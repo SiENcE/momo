@@ -883,6 +883,14 @@ test("garden: cooking finds a recipe, the dish feeds Momo; a wrong mix keeps the
   await page.locator('[data-cook="apple"]').click();
   await page.locator("#cook").click();
   await expect(page.locator("#garden-status-text")).toContainText("daraus wird nichts");
+  // It tells what the next recipe needs (seeded save: 0 stars, shake at 100 after two steps).
+  await expect(page.locator("#garden-status-text")).toContainText("Sammle noch 100 Sterne, an 2 Tagen");
+  await expect.poll(() => page.evaluate(() => speechSynthesis.spoken)).toContain(C.GARDEN_TIPS.recipe);
+  expect((await stored(page)).food).toEqual({ salad: 1, carrot: 2, apple: 1 });
+  // A recipe of a later step: Momo knows it is coming.
+  await page.locator('[data-cook="carrot"]').click();
+  await page.locator("#cook").click();
+  await expect(page.locator("#garden-status-text")).toContainText("Mmh, das wird bald lecker!");
   expect((await stored(page)).food).toEqual({ salad: 1, carrot: 2, apple: 1 });
   await page.locator("#empty-pot").click();
   await expect(page.locator("#pot [data-pot]")).toHaveCount(0);

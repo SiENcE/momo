@@ -1766,8 +1766,9 @@ test("the kitchen turns foods into dishes; a wrong mix keeps everything", () => 
   state.discover.stage = C.DISCOVERIES.findIndex((x) => x.id === "kitchen") + 1;
   assert.equal(C.cook(state, ["carrot", "apple"]).result, "nothing");
   assert.deepEqual(state.food, { salad: 1, carrot: 3, apple: 1 });
-  // Recipes of later steps are not known yet.
-  assert.equal(C.cook(state, ["carrot", "carrot", "apple"]).result, "nothing");
+  // Recipes of later steps are not known yet; nothing is used up.
+  assert.equal(C.cook(state, ["carrot", "carrot", "apple"]).result, "locked");
+  assert.deepEqual(state.food, { salad: 1, carrot: 3, apple: 1 });
   assert.equal(C.cook(state, ["salad", "salad"]).result, "missing");
   const bowl = C.cook(state, ["carrot", "salad"]);
   assert.equal(bowl.result, "dish");
@@ -1788,6 +1789,42 @@ test("the kitchen turns foods into dishes; a wrong mix keeps everything", () => 
   const clean = C.sanitizeState({ ...JSON.parse(JSON.stringify(state)), recipes: ["bowl", "nope"], food: { cake: 2, nope: 1 } });
   assert.deepEqual(clean.recipes, ["bowl"]);
   assert.deepEqual(clean.food, { cake: 2 });
+});
+
+test("a mix that gives nothing tells what the next recipe needs", () => {
+  const now = new Date(2026, 5, 10, 10).getTime();
+  const today = C.dayKey(now);
+  const stage = (id) => C.DISCOVERIES.findIndex((x) => x.id === id) + 1;
+  const state = C.defaultState();
+  const hint = (stars, at, todayOk = 0, day = "") => {
+    state.discover = { stage: stage(at), day };
+    state.totalStars = stars;
+    state.stats.days = { [today]: { tasks: todayOk, ok: todayOk } };
+    return C.recipeHint(state, now);
+  };
+  // The shake (100 stars) is the next step after "visitors2".
+  assert.match(hint(97, "visitors2", 2), /^Hol heute noch 4 Sterne\./);
+  assert.match(hint(97, "visitors2", 5), /^Hol heute noch 3 Sterne\./);
+  assert.match(hint(99, "visitors2", 5), /^Hol heute noch 1 Stern\./);
+  assert.match(hint(60, "visitors2", 0), /^Sammle noch 40 Sterne\./);
+  // A step opened today: the next one comes tomorrow at the earliest.
+  assert.match(hint(97, "visitors2", 9, today), /^Hol morgen 6 Sterne\./);
+  assert.match(hint(80, "visitors2", 9, today), /^Sammle noch 20 Sterne\./);
+  // Two steps to go (kitchen → visitors2 → shake).
+  assert.match(hint(60, "kitchen"), /^Sammle noch 40 Sterne, an 2 Tagen\./);
+  assert.match(hint(100, "kitchen"), /^Hol an 2 Tagen je 6 Sterne\./);
+  assert.match(hint(100, "kitchen", 9, today), /^Hol ab morgen an 2 Tagen je 6 Sterne\./);
+  for (const text of [hint(60, "kitchen"), hint(97, "visitors2", 2)]) assert.match(text, /neues Rezept/);
+  // All recipes known: nothing to tell.
+  assert.equal(hint(9999, "pie"), null);
+  // Every number said is right: the hint is reachable by following it.
+  const follow = C.defaultState();
+  follow.discover = { stage: stage("visitors2"), day: "" };
+  follow.totalStars = 97;
+  follow.stats.days = { [today]: { tasks: 2, ok: 2 } };
+  follow.totalStars += 4;
+  follow.stats.days[today].ok += 4;
+  assert.equal(C.discoverStep(follow, now).id, "shake");
 });
 
 test("playing with Momo: hiding spots grow, carrots keep a record, ball games teach tricks", () => {
